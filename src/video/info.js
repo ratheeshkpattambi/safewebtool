@@ -231,8 +231,10 @@ class VideoInfoTool extends Tool {
       const colorSpaceMatch = videoStream.match(/\b(bt\d+|srgb|bt2020nc)\b/i);
       if (colorSpaceMatch) videoInfo.colorSpace = colorSpaceMatch[0];
       
-      const colorRangeMatch = videoStream.match(/\b(limited|full)\b/i);
-      if (colorRangeMatch) videoInfo.colorRange = colorRangeMatch[0];
+      // FFmpeg prints colour range inside the pixel-format group, as "tv" or "pc":
+      // e.g. yuv420p(tv, bt709, progressive).
+      const colorRangeMatch = videoStream.match(/yuvj?\w*\((tv|pc)\b/);
+      if (colorRangeMatch) videoInfo.colorRange = colorRangeMatch[1] === 'tv' ? 'limited (tv)' : 'full (pc)';
     }
     
     return videoInfo;

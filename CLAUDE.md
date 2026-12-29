@@ -82,7 +82,7 @@ commands: [documentation/seo-and-urls.md](documentation/seo-and-urls.md).
 - `getCanonicalPathForToolPath()` in `metadata.js` is the **only** source of tool URLs. Never re-derive canonical paths or alias maps in a script.
 - The prerenderer writes flat `dist/<route>.html`. Netlify serves those at the bare path with a 200; `<route>/index.html` would only serve at `/route/` and make `/route` a 301.
 - The sitemap lists canonical URLs **only, once each** — never both an alias and the tool path it aliases.
-- A missing prerendered file does **not** 404. The SPA rewrite silently serves the homepage shell, so assert on canonical/title, not just on a 200.
+- There is **no SPA catch-all rewrite**. A path with no prerendered file is a real 404 (`dist/404.html`). Do not add `/* -> /index.html` back; it served the homepage with a 200 for every unknown URL.
 
 - The prerendered `<main>` body is **the entire link graph a non-JS crawler sees**. It
   must link every tool from the homepage and from its category page. When it did not,
@@ -128,6 +128,10 @@ live in [documentation/self-hosted-ml-models.md](documentation/self-hosted-ml-mo
   tool sharing it — with no way for that tool's own try/catch to help, since the crash
   happens before the tool's code runs at all. `chromium-mobile` cannot catch this (see
   below); this class of bug is invisible until tested against a real WebKit engine.
+- **Bind functions injected into a worker to a name:** `const fn = ${fn.toString()};`, never a
+  bare `${fn.toString()}`. The production build renames functions, so the bare form throws
+  "fn is not defined" in production only. `test:contract` rejects it, and `npm run test:built`
+  runs the worker from the production bundle.
 - **Never set `env.remoteHost`.** It is global and would redirect unmirrored models to
   R2, where they 404. The worker's fetch shim routes per repo instead.
 - **`page.route` does not intercept Web Worker traffic**, and the Cache API keys on the
@@ -348,6 +352,7 @@ npm run test:tool -- <category>/<toolId>           # smoke test one tool
 npm run test:tool -- <category>/<toolId> --mobile --real   # mobile + real file
 npm run test:ffmpeg                                # FFmpeg CDN load + MT detection (add after ffmpeg-utils.js changes)
 npm run test:video-fast                            # all 8 video tools, actual FFmpeg processing (add after FFmpeg/infra changes)
+npm run test:built                                 # ML worker on the PRODUCTION bundle, offline — add after ml-loader.js or build changes
 npm run test:webkit-ios                            # ML real-inference tools on real WebKit (iPhone) — add after ml-loader.js changes
 npm run verify:full                                # before PR / cross-cutting changes (runs test:webkit-ios too)
 ```
@@ -358,7 +363,7 @@ npm run verify:full                                # before PR / cross-cutting c
 |---|---|
 | Any single tool | `test:contract` then `test:tool -- <id>` |
 | `ffmpeg-utils.js`, CDN URLs, WASM version | `test:contract` then `test:ffmpeg` then `test:video-fast` |
-| `ml-loader.js`, a tool's own inline worker, or any CDN import inside a Worker | `test:contract` then `test:webkit-ios` — **`chromium-mobile` cannot catch this.** It only emulates viewport/UA/touch on desktop Chromium/V8; it does not run WebKit and will not reproduce a WebKit-only bug. iOS requires every browser (including mobile Chrome) to embed WebKit, so `webkit-iphone` is the only project that actually exercises iOS behavior. |
+| `ml-loader.js`, a tool's own inline worker, or any CDN import inside a Worker | `test:contract` then `test:built` then `test:webkit-ios` — **`chromium-mobile` cannot catch this.** It only emulates viewport/UA/touch on desktop Chromium/V8; it does not run WebKit and will not reproduce a WebKit-only bug. iOS requires every browser (including mobile Chrome) to embed WebKit, so `webkit-iphone` is the only project that actually exercises iOS behavior. |
 | `base.js`, `fileUpload.js`, routing, or 3+ tools | `verify:full` |
 | `netlify.toml`, `prerender.mjs`, `vite.config.js`, redirects, headers | `verify:full` **and `verify:deploy` against a deploy preview** — Playwright cannot see Netlify config |
 | Before any PR | `verify:full` |

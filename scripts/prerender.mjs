@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   baseUrl,
+  get404Template,
   siteInfo,
   categories,
   tools,
@@ -171,6 +172,15 @@ for (const { url, file } of routes) {
   await mkdir(path.dirname(out), { recursive: true });
   await writeFile(out, html, 'utf8');
 }
+
+// Netlify serves this, with a 404 status, for any path that has no file.
+await writeFile(
+  path.join(distDir, '404.html'),
+  template
+    .replace('</head>', `<title>Page not found | ${siteInfo.name}</title>\n<meta name="robots" content="noindex">\n</head>`)
+    .replace(/(<main id="main-content"[^>]*>)/, `$1\n${get404Template()}`),
+  'utf8'
+);
 
 await writeFile(path.join(distDir, 'sitemap.xml'), generateSitemap(baseUrl), 'utf8');
 

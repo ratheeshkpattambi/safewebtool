@@ -1,8 +1,8 @@
 import { Tool } from '../common/base.js';
-import { runInference, cleanGeneratedText, trimForModel } from '../common/ml-loader.js';
+import { runInference, cleanGeneratedText, stripReplyWrapper, trimForModel } from '../common/ml-loader.js';
 import { getModel, getPipelineOptions } from '../common/ml-models.js';
 
-const MODEL_KEY = 'smollm2-135m';
+const MODEL_KEY = 'smollm2-360m';
 const modelSizeMB = Math.round(getModel(MODEL_KEY).approxBytes / 1e6);
 const MAX_NEW_TOKENS = 512;
 
@@ -119,7 +119,8 @@ class GrammarFixTool extends Tool {
       const output = await runInference('text-generation', getModel(MODEL_KEY).repo, messages, {
         loadOptions: getPipelineOptions(MODEL_KEY),
         max_new_tokens: maxTokensFor(input),
-        no_repeat_ngram_size: 3,
+        // No no_repeat_ngram_size here: it also bans three-token runs from the user's own
+        // text, so the model could not copy correct words and had to paraphrase.
         onProgress: (progress) => {
           if (progress?.status === 'progress' && typeof progress.progress === 'number') {
             this.updateProgress(Math.min(90, progress.progress * 0.9));
@@ -133,7 +134,7 @@ class GrammarFixTool extends Tool {
       this.updateProgress(95);
 
       const generated = output?.[0]?.generated_text ?? '';
-      const cleaned = cleanGeneratedText(generated);
+      const cleaned = stripReplyWrapper(cleanGeneratedText(generated), input);
 
       this.elements.outputText.value = cleaned;
       this.elements.copyBtn.disabled = !cleaned;
