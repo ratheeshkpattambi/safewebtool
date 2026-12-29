@@ -6,9 +6,11 @@
 // Site-wide information
 export const siteInfo = {
   name: 'SafeWebTool',
+  // Search-result title for the homepage; the brand is appended.
+  seoTitle: 'Free Video, Image & Text Tools, No Upload',
   tagline: 'A safe, open-source collection of everyday tools that run in your browser.',
   philosophy: 'Your files stay private - processing happens in your browser. **No uploads, no login, no ads, no paywalls**. Free, open-source tools [built by the community](https://github.com/ratheeshkpattambi/safewebtool).',
-  description: 'SafeWebTool is a free, open-source set of in-browser tools for everyday tasks. Your photos, videos, text, and files stay on your computer.',
+  description: 'Free, open-source tools to convert, compress and edit video, images and text in your browser. Nothing is uploaded: your files stay on your device.',
   keywords: ['online tools', 'privacy tools', 'browser tools', 'no upload tools', 'local processing', 'ad-free tools', 'no login']
 };
 
@@ -78,6 +80,7 @@ export function getToolSearchText(path, tool) {
 export const categories = {
   video: {
     id: 'video',
+    seoTitle: 'Free Online Video Tools, No Upload',
     name: 'Video Tools',
     description: 'Free online video tools for resizing, converting, and analyzing videos. No upload required - all processing happens in your browser.',
     icon: '🎥',
@@ -85,6 +88,7 @@ export const categories = {
   },
   image: {
     id: 'image',
+    seoTitle: 'Free Online Image Tools, No Upload',
     name: 'Image Tools',
     description: 'Free online image editing and optimization tools. Resize, crop, and convert images without uploading them to a server.',
     icon: '🖼️',
@@ -92,6 +96,7 @@ export const categories = {
   },
   text: {
     id: 'text',
+    seoTitle: 'Free Online Text & Code Tools',
     name: 'Text Tools',
     description: 'Free online text editing and formatting tools. Edit, validate, and convert text and code formats in your browser.',
     icon: '📝',
@@ -99,6 +104,7 @@ export const categories = {
   },
   ml: {
     id: 'ml',
+    seoTitle: 'AI Tools in Your Browser: OCR, Speech, More',
     name: 'ML Tools',
     description: 'Run machine learning models locally in your browser. No uploads, no server-side processing.',
     icon: '🤖',
@@ -106,6 +112,7 @@ export const categories = {
   },
   time: {
     id: 'time',
+    seoTitle: 'Timer, Time Zone & Date Calculators',
     name: 'Time Tools',
     description: 'Simple browser-based time tools for timers, meeting planning, time zones, deadlines, and date math.',
     icon: '⏱️',
@@ -118,6 +125,7 @@ export const tools = {
   'video/info': {
     id: 'info',
     category: 'video',
+    seoTitle: 'Video Metadata Viewer Online, No Upload',
     name: 'Extract Video Metadata',
     description: 'Extract metadata (codec, resolution, duration, bitrate) from MP4 and other video files. All in your browser, no uploads.',
     icon: '📊',
@@ -133,8 +141,9 @@ export const tools = {
   'video/resize': {
     id: 'resize',
     category: 'video',
+    seoTitle: 'Resize Video Online, No Upload',
     name: 'Video Resize',
-    description: 'Free online video resizer. Change video dimensions and resolution while maintaining quality, all processed locally in your browser.',
+    description: 'Free online video resizer. Change video width, height and resolution with the aspect ratio locked, all processed locally in your browser.',
     icon: '🔄',
     keywords: ['video resize', 'resize video', 'change video resolution', 'video dimensions', 'scale video online', 'reduce video size'],
     howToUse: [
@@ -149,6 +158,7 @@ export const tools = {
   'video/trim': {
     id: 'trim',
     category: 'video',
+    seoTitle: 'Trim Video Online Free, No Upload',
     name: 'Video Trimmer',
     description: 'Free online video trimmer. Cut videos to specific start and end points without losing quality, all processed in your browser.',
     icon: '✂️',
@@ -171,6 +181,7 @@ export const tools = {
   'video/reverse': {
     id: 'reverse',
     category: 'video',
+    seoTitle: 'Reverse Video Online Free, No Upload',
     name: 'Video Reverse',
     description: 'Free online video reverser. Play videos backwards with custom start and end points, optionally remove audio — all processed privately in your browser.',
     icon: '⏪',
@@ -188,6 +199,7 @@ export const tools = {
   'video/reencode': {
     id: 'reencode',
     category: 'video',
+    seoTitle: 'Video Converter: MP4, WebM, MOV, No Upload',
     name: 'Video Re-encode',
     description: 'Free online video converter. Convert videos between MP4, WebM, and MOV formats with adjustable quality settings, processed entirely in your browser.',
     icon: '🔄',
@@ -205,6 +217,7 @@ export const tools = {
   'video/gif': {
     id: 'gif',
     category: 'video',
+    seoTitle: 'Video to GIF Converter, No Upload',
     name: 'Video to GIF',
     description: 'Free online video to GIF converter. Create optimized GIF animations from video files with custom settings, all processed locally in your browser.',
     icon: '🎞️',
@@ -223,6 +236,7 @@ export const tools = {
   'video/audio': {
     id: 'audio',
     category: 'video',
+    seoTitle: 'Add or Remove Audio from Video, No Upload',
     name: 'Add or Remove Audio from Video',
     description: 'Add audio to a video or remove its sound. Copy audio from another video or audio file, handle different lengths, and export MP4 locally in your browser.',
     icon: '🔊',
@@ -262,6 +276,7 @@ export const tools = {
   'video/mp4': {
     id: 'mp4',
     category: 'video',
+    seoTitle: 'Convert Video to MP4 Online, No Upload',
     name: 'Convert to MP4',
     description: 'Convert nearly any video to MP4 (H.264 + AAC) with optional resolution and quality controls. All processing happens in your browser with FFmpeg WASM.',
     icon: '🎥',
@@ -278,6 +293,7 @@ export const tools = {
   'image/resize': {
     id: 'resize',
     category: 'image',
+    seoTitle: 'Resize Image Online, No Upload',
     name: 'Image Resize',
     description: 'Free online image resizer. Change image dimensions and resolution while maintaining quality, all processed locally in your browser.',
     icon: '🖼️',
@@ -294,6 +310,7 @@ export const tools = {
   'image/compressor': {
     id: 'compressor',
     category: 'image',
+    seoTitle: 'Compress Image Online, No Upload',
     name: 'Image Compressor',
     description: 'Free online image compressor. Reduce file size of JPEG, PNG, and WebP images while maintaining visual quality, all processed locally in your browser.',
     icon: '🗜️',
@@ -319,6 +336,7 @@ export const tools = {
   'image/crop': {
     id: 'crop',
     category: 'image',
+    seoTitle: 'Crop Image Online, No Upload',
     name: 'Image Crop',
     description: 'Free online image crop tool. Drag a crop box directly on your photo — works with mouse and touch, all processed locally in your browser.',
     icon: '✂️',
@@ -335,6 +353,7 @@ export const tools = {
   'image/convert': {
     id: 'convert',
     category: 'image',
+    seoTitle: 'Convert PNG, JPG & WebP, No Upload',
     name: 'Image Format Converter',
     description: 'Convert images between JPG, PNG, and WebP with adjustable quality. All conversion happens locally in your browser — your photos are never uploaded.',
     icon: '🔁',
@@ -351,6 +370,7 @@ export const tools = {
   'image/rotate': {
     id: 'rotate',
     category: 'image',
+    seoTitle: 'Rotate or Flip Image Online, No Upload',
     name: 'Image Rotator',
     description: 'Rotate images by 90 or 180 degrees, or flip them horizontally and vertically, with a live preview. All processing happens locally in your browser — no uploads.',
     icon: '🔄',
@@ -359,7 +379,7 @@ export const tools = {
       'Upload your image by dropping it or selecting from your device',
       'Click 90° CW, 90° CCW, 180°, Flip Horizontal, or Flip Vertical — combine as needed',
       'Check the live preview after each step (use Reset to start over)',
-      'Click "Download Rotated Image" to save the result'
+      'Click "Export Rotated Image", then download the result'
     ],
     useCase: 'Fix sideways phone photos, mirror selfies, or straighten scanned documents without sending your pictures to a server.',
     related: ['image/convert', 'image/resize', 'image/crop']
@@ -367,6 +387,7 @@ export const tools = {
   'image/passport-photo': {
     id: 'passport-photo',
     category: 'image',
+    seoTitle: 'Free Passport Photo Maker, No Upload',
     name: 'Passport Photo Maker',
     description: 'Free private passport, visa, and ID photo maker. Auto-align faces, crop to official sizes, and export JPEGs or print sheets — no uploads.',
     icon: '🪪',
@@ -449,6 +470,7 @@ export const tools = {
   'text/yaml': {
     id: 'yaml',
     category: 'text',
+    seoTitle: 'YAML Validator & YAML to JSON Converter',
     name: 'YAML Validator',
     description: 'Free online YAML validator and converter. Check YAML syntax and convert to JSON with visual tree display, all processed in your browser.',
     icon: '🔍',
@@ -465,6 +487,7 @@ export const tools = {
   'text/remove-extra-spaces': {
     id: 'remove-extra-spaces',
     category: 'text',
+    seoTitle: 'Remove Extra Spaces from Text Online',
     name: 'Remove Extra Spaces',
     description: 'Remove extra spaces from text, such as leading/trailing spaces and multiple spaces between words. All processing happens in your browser.',
     icon: '✂️',
@@ -481,6 +504,7 @@ export const tools = {
   'text/json-formatter': {
     id: 'json-formatter',
     category: 'text',
+    seoTitle: 'JSON Formatter, Validator & Converter',
     name: 'JSON Formatter & Converter',
     description: 'Validate, format, minify, and convert JSON to XML, CSV, or YAML. All processing happens in your browser, no uploads required.',
     icon: '⚙️',
@@ -499,6 +523,7 @@ export const tools = {
   'text/base64': {
     id: 'base64',
     category: 'text',
+    seoTitle: 'Base64 Encode & Decode Online',
     name: 'Base64 Encode & Decode',
     description: 'Encode text to Base64 or decode Base64 back to text with full Unicode support. All processing happens locally in your browser — no uploads.',
     icon: '🔐',
@@ -515,6 +540,7 @@ export const tools = {
   'text/word-count': {
     id: 'word-count',
     category: 'text',
+    seoTitle: 'Word Counter & Character Counter',
     name: 'Word & Character Counter',
     description: 'Count words, characters, sentences, paragraphs, and estimated reading time as you type. Live stats, all computed locally in your browser.',
     icon: '🔢',
@@ -531,6 +557,7 @@ export const tools = {
   'text/url-encode': {
     id: 'url-encode',
     category: 'text',
+    seoTitle: 'URL Encoder & Decoder Online',
     name: 'URL Encode & Decode',
     description: 'Percent-encode text for safe use in URLs or decode encoded URLs back to readable text. All processing happens locally in your browser.',
     icon: '🔗',
@@ -563,6 +590,7 @@ export const tools = {
   'text/summarize': {
     id: 'summarize',
     category: 'text',
+    seoTitle: 'AI Text Summarizer, Runs in Your Browser',
     name: 'AI Text Summarizer',
     description: 'Summarize articles, documents, or any long text using an AI model that runs entirely in your browser. Choose short, medium, or detailed output.',
     icon: '📝',
@@ -676,6 +704,7 @@ export const tools = {
   'ml/face_detect': {
     id: 'face_detect',
     category: 'ml',
+    seoTitle: 'Face Detection Online, No Upload',
     name: 'Face Detection',
     description: 'Detect faces in images using a MediaPipe model, all in your browser. No uploads, no server-side processing.',
     icon: '🧑‍💻',
@@ -691,6 +720,7 @@ export const tools = {
   'ml/image2text': {
     id: 'image2text',
     category: 'ml',
+    seoTitle: 'Image to Text (OCR) Online, No Upload',
     name: 'Image to Text (OCR)',
     description: 'Convert images to text with 100% privacy. This offline OCR tool runs in your browser using Tesseract.js — no uploads, fast and secure image-to-text.',
     icon: '📷',
@@ -708,6 +738,7 @@ export const tools = {
   'ml/transcribe': {
     id: 'transcribe',
     category: 'ml',
+    seoTitle: 'Transcribe Audio to Text Free, No Upload',
     name: 'Audio/Video Transcription',
     description: 'Convert speech to text with 100% privacy using Whisper. This offline transcription tool runs in your browser, with audio and video support.',
     icon: '🎤',
@@ -725,15 +756,16 @@ export const tools = {
   'text/latex-pdf': {
     id: 'latex-pdf',
     category: 'text',
+    seoTitle: 'LaTeX to PDF Online, No Upload',
     name: 'LaTeX to PDF',
     description: 'Compile LaTeX documents to PDF directly in your browser using WebAssembly. No uploads, no server — your document stays on your device. Supports math, figures, and standard LaTeX packages.',
     icon: '📄',
     keywords: ['latex to pdf', 'latex compiler', 'latex online', 'overleaf alternative', 'browser latex', 'pdf from latex', 'tex to pdf', 'free latex compiler'],
     howToUse: [
       'Paste your LaTeX source into the editor, or use the built-in template',
-      'Click "Compile to PDF" — LaTeX packages are downloaded on first use (~20MB, cached)',
+      'Click "Compile to PDF" — the LaTeX engine is downloaded on first use (~15MB)',
       'Preview the PDF inline and download it',
-      'Edit and recompile — subsequent compiles are 1–5 seconds'
+      'Edit and recompile as often as you like'
     ],
     useCase: 'Compile LaTeX documents privately without uploading to Overleaf or any cloud service. Ideal for academic papers, math documents, and technical reports.',
     related: ['text/grammar-fix', 'text/summarize']
@@ -741,6 +773,7 @@ export const tools = {
   'ml/text-to-speech': {
     id: 'text-to-speech',
     category: 'ml',
+    seoTitle: 'Free Text to Speech, Runs in Your Browser',
     name: 'Text to Speech',
     description: 'Convert text to natural-sounding speech and download it as a WAV file. Powered by Kokoro, a small AI voice model that runs entirely in your browser — your text is never uploaded.',
     icon: '🔊',
@@ -797,7 +830,7 @@ export function generateMetaTags(path) {
   const canonicalPath = canonicalPathValue === '/' || canonicalPathValue === '/home' ? '/' : canonicalPathValue;
   
   // Default metadata for home page
-  let title = siteInfo.name;
+  let title = `${siteInfo.seoTitle} | ${siteInfo.name}`;
   let description = siteInfo.description;
   let keywords = siteInfo.keywords;
   
@@ -808,7 +841,7 @@ export function generateMetaTags(path) {
     if (category) {
       if (parts.length === 1) {
         // Category page
-        title = `${category.name} | ${siteInfo.name}`;
+        title = `${category.seoTitle || category.name} | ${siteInfo.name}`;
         description = category.description;
         keywords = category.keywords;
       } else if (parts.length === 2) {
@@ -823,7 +856,11 @@ export function generateMetaTags(path) {
           // and fall back until one fits, so short names keep "Free Online <X> Tool"
           // and long ones stay legible instead of being clipped mid-phrase.
           const categoryShortName = (category?.name || categoryId).replace(/ Tools$/i, '');
+          //
+          // `seoTitle` wins when set: it is phrased the way people search ("trim video
+          // online") rather than as a product name ("Video Trimmer").
           const titleCandidates = [
+            ...(tool.seoTitle ? [`${tool.seoTitle} | ${siteInfo.name}`] : []),
             `${tool.name} — Free Online ${categoryShortName} Tool | ${siteInfo.name}`,
             `${tool.name} — Free Online Tool | ${siteInfo.name}`,
             `${tool.name} — Free | ${siteInfo.name}`,

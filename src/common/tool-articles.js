@@ -319,6 +319,142 @@ export const TOOL_ARTICLES = {
     ]
   },
 
+  'video/reencode': {
+    article: [
+      { heading: 'Converting HEVC to H.264, and MP4 to WebM or MOV',
+        body: [
+          'Choose MP4 when you want a file that plays everywhere. The tool encodes the picture as H.264 in yuv420p with AAC audio, the combination that phones, TVs, browsers and editors almost all accept. This is the usual fix for an HEVC (H.265) phone recording that will not open on a Windows PC or an older TV.',
+          'MOV uses exactly the same H.264 and AAC streams in a QuickTime container, which some Apple and editing workflows prefer. WebM is different: it encodes VP8 video with Vorbis audio, for websites and apps that ask for WebM specifically.'
+        ] },
+      { heading: 'What the quality and bitrate settings do',
+        body: [
+          'For MP4 and MOV, High, Medium and Low set the encoder quality target (CRF 20, 24 and 29) and how hard the encoder works, so High is slower as well as better looking. The bitrate box, 2000 kb/s by default, is a ceiling: simple footage may come out well below it, and busy footage is held to it.',
+          'For WebM, the bitrate is the main control over quality and file size, and the quality menu mostly trades speed. For 1080p footage with a lot of movement, raise the bitrate to 4000 to 6000 kb/s. The minimum accepted value is 500. Audio is encoded at 96 kb/s in every format.'
+        ] },
+      { heading: 'What to expect on long videos',
+        body: [
+          'Every frame is decoded and encoded again inside your browser tab, on a single processor thread. That is far slower than a desktop encoder, so short clips are comfortable and long recordings take patience. Keep the tab open until it finishes.',
+          'If you only need to shorten a video, use the trimmer instead. It can usually cut without re-encoding, which is much faster and loses no quality.'
+        ] }
+    ],
+    faq: [
+      { q: 'Is my video uploaded to be converted?', a: 'No. FFmpeg runs inside your browser as WebAssembly, and the converted file is created on your device.' },
+      { q: 'Will re-encoding improve a blurry video?', a: 'No. Encoding can only keep or lose detail. A higher bitrate avoids adding new damage but cannot restore what the original has already lost.' },
+      { q: 'Why is the new file bigger than the original?', a: 'The original was probably encoded more efficiently, for example as HEVC, or at a lower bitrate than you chose. Lower the bitrate or the quality setting to shrink it.' }
+    ]
+  },
+
+  'video/resize': {
+    article: [
+      { heading: 'Choosing a size',
+        body: [
+          'When you load a video, the width and height boxes fill with its current dimensions. With Keep Aspect Ratio ticked, changing one updates the other so nothing looks stretched. Common targets are 1920 x 1080, 1280 x 720 and 854 x 480 for landscape video, and 1080 x 1920 for vertical.',
+          'Untick the box to set both numbers freely. That stretches the picture to fit: this tool scales the whole frame and does not crop it or add black bars.'
+        ] },
+      { heading: 'Why your numbers may change by one pixel',
+        body: [
+          'H.264 video in this format needs an even width and height. If you type an odd number, the tool rounds it up by one and shows the final size before you start.'
+        ] },
+      { heading: 'Quality, sound and file size',
+        body: [
+          'The result is always an H.264 MP4, encoded with settings that favour speed and a small file (CRF 30, ultrafast preset). That suits sharing and messaging. It is not meant for a master copy, so keep your original.',
+          'The soundtrack is copied across untouched when the MP4 format allows it, and converted to AAC when it does not. If you need finer control over quality, the re-encode tool has quality and bitrate settings.'
+        ] }
+    ],
+    faq: [
+      { q: 'Can I turn a 720p video into 1080p or 4K?', a: 'You can enter a larger size, but scaling up only enlarges the existing pixels. It adds no detail and makes the file bigger.' },
+      { q: 'How do I make a video small enough to email or send?', a: 'Reduce the dimensions. Going from 1920 x 1080 to 1280 x 720 removes more than half of the pixels in every frame, which usually cuts the file size sharply.' },
+      { q: 'Is the video uploaded?', a: 'No. It is resized by FFmpeg running in your browser, and the file stays on your device.' }
+    ]
+  },
+
+  'image/crop': {
+    article: [
+      { heading: 'Cropping to an exact size',
+        body: [
+          'Drag inside the box to move it, drag a corner or an edge to resize it, or drag on the dark area to start a new selection. The readout under the picture shows the selection in real image pixels, not screen pixels, so 800 x 600 there means an 800 x 600 file.',
+          'The selection starts as the middle 80% of the image. Thin guide lines divide it into thirds, which helps if you want to place a horizon or a face off centre.'
+        ] },
+      { heading: 'What happens to the image',
+        body: [
+          'The crop is taken from the full-resolution original even when the preview is scaled down to fit your screen, so you do not lose detail by cropping a large photo on a phone.',
+          'JPEG and WebP images are saved in the same format at 92% quality. Everything else is saved as PNG, which is lossless and keeps transparency. The picture is redrawn, so hidden metadata such as GPS location is not carried into the cropped file.'
+        ] }
+    ],
+    faq: [
+      { q: 'Can I lock the crop to a square or 16:9?', a: 'Not at the moment. The box is free-form, so use the pixel readout to match the ratio you need. For passport and visa sizes, use the passport photo maker, which has fixed presets.' },
+      { q: 'Does it work on a phone?', a: 'Yes. The handles respond to touch and have a larger touch area than they appear to.' },
+      { q: 'Are my photos uploaded?', a: 'No. Cropping happens on a canvas in your browser and the file never leaves your device.' }
+    ]
+  },
+
+  'image/rotate': {
+    article: [
+      { heading: 'Rotating and flipping are not the same',
+        body: [
+          'Rotating turns the picture, in steps of 90 degrees clockwise, 90 degrees anticlockwise, or 180 degrees. Flipping mirrors it. A selfie in which text reads backwards needs Flip Horizontal, while a photo lying on its side needs a rotation.',
+          'The buttons build on each other: each click applies to what you see in the preview. Reset returns to the image you loaded.'
+        ] },
+      { heading: 'Why photos turn sideways in some apps',
+        body: [
+          'Many phones save the picture as the sensor saw it and add a hidden orientation tag telling apps how to turn it. Apps that ignore the tag show the photo sideways. This tool redraws the pixels the right way up and saves a new file without that tag, so it looks the same everywhere.'
+        ] },
+      { heading: 'Output format',
+        body: [
+          'JPEG photos are exported as JPEG at 92% quality. PNG, WebP and other images are exported as PNG, which keeps transparency but can make a WebP photo noticeably larger. Use the format converter afterwards if you need WebP again.'
+        ] }
+    ],
+    faq: [
+      { q: 'Can I straighten a photo by a few degrees?', a: 'No. Only 90 and 180 degree turns are supported, which avoids empty corners and blurring.' },
+      { q: 'Does it remove location data?', a: 'Yes. The exported file is redrawn from pixels, so EXIF data such as GPS coordinates and camera details is not included.' },
+      { q: 'Is my image uploaded?', a: 'No. Everything happens in your browser.' }
+    ]
+  },
+
+  'text/latex-pdf': {
+    article: [
+      { heading: 'A real pdfTeX, running in the browser',
+        body: [
+          'Your source is compiled by pdfTeX built for WebAssembly, not converted by an approximation, so equations, numbering and page layout come out as LaTeX intends. The engine, core fonts and the article class download on first use, roughly 15 MB. The largest piece is then stored in your browser for next time.',
+          'The amsmath, amssymb and geometry packages are included. For any other package, the engine asks the public SwiftLaTeX package server for that file by name. Your document text is not sent, but the names of the extra packages you use are, and the compile will fail if that server is unavailable.'
+        ] },
+      { heading: 'What works well, and what does not',
+        body: [
+          'It suits single-file documents: homework, short papers, equation sheets, letters and quick tests of a snippet. There is one source box, so you cannot add image files, a separate .bib file or your own .sty files. Bibliographies need to be written in the document with thebibliography.',
+          'Each click runs LaTeX once. A table of contents and cross-references need two passes, so they are empty or show question marks the first time. Click Compile to PDF again and they fill in.'
+        ] }
+    ],
+    faq: [
+      { q: 'Is my document uploaded?', a: 'No. The source is compiled on your device. Only the engine files, and any extra packages you use, are downloaded.' },
+      { q: 'Is this a replacement for Overleaf?', a: 'For a single private file, yes. It has no projects, collaboration, image uploads or version history.' },
+      { q: 'Where do I see errors?', a: 'Open the Compilation Log. It shows the full pdfTeX output; the first line that starts with an exclamation mark is normally the real problem.' }
+    ]
+  },
+
+  'ml/text-to-speech': {
+    article: [
+      { heading: 'Natural voices without a cloud service',
+        body: [
+          'Speech is generated by Kokoro, an open 82-million-parameter voice model released under the Apache 2.0 licence. It runs on your own device, so the text is never sent to a speech service. The model downloads once, about 98 MB, and your browser keeps it for later visits.',
+          'There are ten voices: five American English, two British English, and one each for Spanish, Japanese and Mandarin. Pick a voice that matches the language of your text, because an English voice will not pronounce Spanish correctly.'
+        ] },
+      { heading: 'Length, speed and output',
+        body: [
+          'Each run accepts up to 2,000 characters, a little over two minutes of speech at normal speed. For longer scripts, generate one section at a time and join the files. Speed can be set from 0.5x to 2x.',
+          'The result plays on the page and downloads as an uncompressed WAV file at 24 kHz, which opens in any audio or video editor.'
+        ] },
+      { heading: 'If it is slow',
+        body: [
+          'Generation uses your processor, so a recent laptop is much quicker than an older phone. The tool stops with a message if a step takes longer than a minute. If that happens, try a shorter passage.'
+        ] }
+    ],
+    faq: [
+      { q: 'Can I use the audio in a video or podcast?', a: 'The model licence, Apache 2.0, permits commercial use. You remain responsible for the text you have it read.' },
+      { q: 'Can it clone my voice?', a: 'No. Only the ten built-in voices are available.' },
+      { q: 'Can I get an MP3?', a: 'Not directly. The download is a WAV file, which most audio software can convert to MP3.' }
+    ]
+  },
+
   'time/timezone-converter': {
     article: [
       { heading: 'Daylight saving time is handled for the date you pick',

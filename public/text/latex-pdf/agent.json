@@ -36,9 +36,9 @@
   },
   "howToUse": [
     "Paste your LaTeX source into the editor, or use the built-in template",
-    "Click \"Compile to PDF\" — LaTeX packages are downloaded on first use (~20MB, cached)",
+    "Click \"Compile to PDF\" — the LaTeX engine is downloaded on first use (~15MB)",
     "Preview the PDF inline and download it",
-    "Edit and recompile — subsequent compiles are 1–5 seconds"
+    "Edit and recompile as often as you like"
   ],
   "useCase": "Compile LaTeX documents privately without uploading to Overleaf or any cloud service. Ideal for academic papers, math documents, and technical reports.",
   "keywords": [

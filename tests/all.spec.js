@@ -6,7 +6,7 @@ test.describe('SafeWebTool Tests', () => {
   // Basic navigation tests
   test('homepage navigation and elements', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle('SafeWebTool');
+    await expect(page).toHaveTitle(/^Free .*No Upload \| SafeWebTool$/);
     await expect(page.locator('header img[alt*="Logo"]')).toBeVisible();
     await expect(page.getByRole('banner')).toContainText('SafeWebTool');
     await expect(page.locator('nav a[href="/"]')).toBeVisible();
@@ -244,7 +244,7 @@ test.describe('SafeWebTool Tests', () => {
   // SEO tests
   test('homepage metadata', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle('SafeWebTool');
+    await expect(page).toHaveTitle(/^Free .*No Upload \| SafeWebTool$/);
     const metaDescription = await page.locator('meta[name="description"]').getAttribute('content');
     expect(metaDescription).not.toBeNull();
   });
