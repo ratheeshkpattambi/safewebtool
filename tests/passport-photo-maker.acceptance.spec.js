@@ -89,7 +89,7 @@ test.describe('Passport Photo Maker acceptance criteria', () => {
     await expect(page.locator('[data-testid="preset-select"]')).toContainText(/US Passport/i);
     await expect(page.locator('[data-testid="output-size"]')).toContainText('600 x 600');
     await expect(page.locator('[data-testid="crop-canvas"]')).toBeVisible();
-    await expect(page.getByText(/2 x 2/i)).toBeVisible();
+    await expect(page.locator('#presetNote')).toContainText(/2 x 2/i);
   });
 
   test('keeps the first version manual and does not default to AI retouching', async ({ page }) => {
