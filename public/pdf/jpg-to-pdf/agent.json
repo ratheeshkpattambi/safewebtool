@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "id": "jpg-to-pdf",
+  "path": "pdf/jpg-to-pdf",
+  "canonicalPath": "/pdf/jpg-to-pdf",
+  "canonicalUrl": "https://safewebtool.com/pdf/jpg-to-pdf",
+  "category": {
+    "id": "pdf",
+    "name": "PDF Tools"
+  },
+  "name": "JPG to PDF",
+  "description": "Turn JPG, PNG, WebP and HEIC images into one PDF in your browser. Set the order, page size and margins. No upload, no watermark.",
+  "privacy": {
+    "mode": "browser-local",
+    "fileUpload": false,
+    "note": "SafeWebTool tools are designed to process user data locally in the browser."
+  },
+  "inputs": [
+    {
+      "name": "images",
+      "type": "file",
+      "accept": "image/*,.heic,.heif",
+      "selector": "#fileInput"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "PDF document",
+      "formats": [
+        "application/pdf"
+      ],
+      "selector": "#downloadContainer a[download]"
+    }
+  ],
+  "selectors": {
+    "ready": ".tool-container[data-tool-ready=\"true\"]",
+    "fileInput": "#fileInput",
+    "process": "#processBtn",
+    "log": "#logContent"
+  },
+  "howToUse": [
+    "Drop your images in, or click \"Select Images\"",
+    "Use the arrows to put them in order; each image becomes one page",
+    "Choose the page size, orientation and margin",
+    "Click \"Create PDF\", then download it"
+  ],
+  "useCase": "Send photos of receipts, forms, homework or ID documents as a single PDF without handing them to a website.",
+  "keywords": [
+    "jpg to pdf",
+    "image to pdf",
+    "png to pdf",
+    "heic to pdf",
+    "photo to pdf",
+    "convert jpg to pdf",
+    "combine images into pdf",
+    "jpg to pdf without uploading"
+  ],
+  "externalDownloads": [],
+  "exampleTasks": [
+    "Open https://safewebtool.com/pdf/jpg-to-pdf and use JPG to PDF."
+  ],
+  "automationNotes": [
+    "Prefer the stable selectors in this contract over visible text where possible.",
+    "Wait for selectors.ready before interacting with the tool UI.",
+    "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+  ]
+}

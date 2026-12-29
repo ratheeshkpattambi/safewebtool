@@ -1,6 +1,6 @@
 # SafeWebTool
 
-> Privacy-focused browser tools for video, image, text, ML, and time utilities. User files should stay in the browser.
+> Privacy-focused browser tools for video, image, PDF, text, ML, and time utilities. User files should stay in the browser.
 
 Primary site: https://safewebtool.com/
 Machine-readable tool catalog: https://safewebtool.com/tools.json
@@ -21,6 +21,8 @@ Sitemap: https://safewebtool.com/sitemap.xml
   - Agent contract: https://safewebtool.com/image/convert/agent.json
 - Image Crop: https://safewebtool.com/image/crop
   - Agent contract: https://safewebtool.com/image/crop/agent.json
+- HEIC to JPG: https://safewebtool.com/image/heic-to-jpg
+  - Agent contract: https://safewebtool.com/image/heic-to-jpg/agent.json
 - Passport Photo Maker: https://safewebtool.com/image/passport
   - Agent contract: https://safewebtool.com/image/passport/agent.json
   - Legacy URL: https://safewebtool.com/image/passport-photo
@@ -36,6 +38,10 @@ Sitemap: https://safewebtool.com/sitemap.xml
   - Agent contract: https://safewebtool.com/ml/text-to-speech/agent.json
 - Audio/Video Transcription: https://safewebtool.com/ml/transcribe
   - Agent contract: https://safewebtool.com/ml/transcribe/agent.json
+- JPG to PDF: https://safewebtool.com/pdf/jpg-to-pdf
+  - Agent contract: https://safewebtool.com/pdf/jpg-to-pdf/agent.json
+- Merge PDF: https://safewebtool.com/pdf/merge
+  - Agent contract: https://safewebtool.com/pdf/merge/agent.json
 - Base64 Encode & Decode: https://safewebtool.com/text/base64
   - Agent contract: https://safewebtool.com/text/base64/agent.json
 - Text Editor: https://safewebtool.com/text/editor
@@ -89,6 +95,7 @@ Sitemap: https://safewebtool.com/sitemap.xml
 
 - Video Tools: https://safewebtool.com/video
 - Image Tools: https://safewebtool.com/image
+- PDF Tools: https://safewebtool.com/pdf
 - Text Tools: https://safewebtool.com/text
 - ML Tools: https://safewebtool.com/ml
 - Time Tools: https://safewebtool.com/time

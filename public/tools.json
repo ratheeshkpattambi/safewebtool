@@ -3,7 +3,7 @@
   "site": {
     "name": "SafeWebTool",
     "url": "https://safewebtool.com",
-    "description": "Free, open-source tools to convert, compress and edit video, images and text in your browser. Nothing is uploaded: your files stay on your device.",
+    "description": "Free, open-source tools to convert, compress and edit video, images, PDFs and text in your browser. Nothing is uploaded: your files stay on your device.",
     "privacy": "Your files stay private - processing happens in your browser. **No uploads, no login, no ads, no paywalls**. Free, open-source tools [built by the community](https://github.com/ratheeshkpattambi/safewebtool)."
   },
   "agentPolicy": {
@@ -41,6 +41,20 @@
         "image editor",
         "resize images",
         "optimize images"
+      ]
+    },
+    "pdf": {
+      "id": "pdf",
+      "seoTitle": "Free PDF Tools Online, No Upload",
+      "name": "PDF Tools",
+      "description": "Free PDF tools that run in your browser. Merge PDF files and turn images into PDFs without uploading your documents to a server.",
+      "icon": "📄",
+      "keywords": [
+        "pdf tools",
+        "merge pdf",
+        "jpg to pdf",
+        "private pdf tools",
+        "pdf tools no upload"
       ]
     },
     "text": {
@@ -273,6 +287,72 @@
       "externalDownloads": [],
       "exampleTasks": [
         "Open https://safewebtool.com/image/crop and use Image Crop."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
+    "image/heic-to-jpg": {
+      "schemaVersion": "1.0",
+      "id": "heic-to-jpg",
+      "path": "image/heic-to-jpg",
+      "canonicalPath": "/image/heic-to-jpg",
+      "canonicalUrl": "https://safewebtool.com/image/heic-to-jpg",
+      "category": {
+        "id": "image",
+        "name": "Image Tools"
+      },
+      "name": "HEIC to JPG",
+      "description": "Convert iPhone HEIC photos to JPG, PNG or WebP in your browser. Convert many at once, with no upload, no watermark and no sign-up.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "HEIC photos",
+          "type": "file",
+          "accept": ".heic,.heif",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "download or browser result",
+          "formats": [
+            "varies by tool"
+          ]
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Drop your HEIC photos in, or click \"Select Photos\" and pick as many as you like",
+        "Choose JPG, PNG or WebP, and a quality level",
+        "Click the Convert button",
+        "Download photos one by one, or all together as a ZIP"
+      ],
+      "useCase": "Open iPhone photos on Windows, or upload them to sites that reject HEIC files.",
+      "keywords": [
+        "heic to jpg",
+        "convert heic to jpg",
+        "heic to png",
+        "heic converter",
+        "heif to jpg",
+        "iphone photo converter",
+        "open heic on windows",
+        "heic to jpg without uploading"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/image/heic-to-jpg and use HEIC to JPG."
       ],
       "automationNotes": [
         "Prefer the stable selectors in this contract over visible text where possible.",
@@ -748,6 +828,139 @@
       "externalDownloads": [],
       "exampleTasks": [
         "Open https://safewebtool.com/ml/transcribe and use Audio/Video Transcription."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
+    "pdf/jpg-to-pdf": {
+      "schemaVersion": "1.0",
+      "id": "jpg-to-pdf",
+      "path": "pdf/jpg-to-pdf",
+      "canonicalPath": "/pdf/jpg-to-pdf",
+      "canonicalUrl": "https://safewebtool.com/pdf/jpg-to-pdf",
+      "category": {
+        "id": "pdf",
+        "name": "PDF Tools"
+      },
+      "name": "JPG to PDF",
+      "description": "Turn JPG, PNG, WebP and HEIC images into one PDF in your browser. Set the order, page size and margins. No upload, no watermark.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "file",
+          "accept": "image/*,.heic,.heif",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "PDF document",
+          "formats": [
+            "application/pdf"
+          ],
+          "selector": "#downloadContainer a[download]"
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Drop your images in, or click \"Select Images\"",
+        "Use the arrows to put them in order; each image becomes one page",
+        "Choose the page size, orientation and margin",
+        "Click \"Create PDF\", then download it"
+      ],
+      "useCase": "Send photos of receipts, forms, homework or ID documents as a single PDF without handing them to a website.",
+      "keywords": [
+        "jpg to pdf",
+        "image to pdf",
+        "png to pdf",
+        "heic to pdf",
+        "photo to pdf",
+        "convert jpg to pdf",
+        "combine images into pdf",
+        "jpg to pdf without uploading"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/pdf/jpg-to-pdf and use JPG to PDF."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
+    "pdf/merge": {
+      "schemaVersion": "1.0",
+      "id": "merge",
+      "path": "pdf/merge",
+      "canonicalPath": "/pdf/merge",
+      "canonicalUrl": "https://safewebtool.com/pdf/merge",
+      "category": {
+        "id": "pdf",
+        "name": "PDF Tools"
+      },
+      "name": "Merge PDF",
+      "description": "Combine PDF files into one document in your browser. Put them in any order and download the result. No upload, no watermark, no sign-up.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "PDF files",
+          "type": "file",
+          "accept": "application/pdf",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "merged PDF",
+          "formats": [
+            "application/pdf"
+          ],
+          "selector": "#downloadContainer a[download]"
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Drop two or more PDFs in, or click \"Select PDFs\"",
+        "Use the arrows to put the files in order",
+        "Click \"Merge PDFs\"",
+        "Download the merged PDF"
+      ],
+      "useCase": "Join contracts, bank statements, scans or applications that you would rather not upload to an unknown server.",
+      "keywords": [
+        "merge pdf",
+        "combine pdf",
+        "join pdf files",
+        "merge pdf without uploading",
+        "pdf merger",
+        "combine pdf files offline",
+        "private pdf merger"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/pdf/merge and use Merge PDF."
       ],
       "automationNotes": [
         "Prefer the stable selectors in this contract over visible text where possible.",

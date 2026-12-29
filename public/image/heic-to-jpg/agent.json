@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "id": "heic-to-jpg",
+  "path": "image/heic-to-jpg",
+  "canonicalPath": "/image/heic-to-jpg",
+  "canonicalUrl": "https://safewebtool.com/image/heic-to-jpg",
+  "category": {
+    "id": "image",
+    "name": "Image Tools"
+  },
+  "name": "HEIC to JPG",
+  "description": "Convert iPhone HEIC photos to JPG, PNG or WebP in your browser. Convert many at once, with no upload, no watermark and no sign-up.",
+  "privacy": {
+    "mode": "browser-local",
+    "fileUpload": false,
+    "note": "SafeWebTool tools are designed to process user data locally in the browser."
+  },
+  "inputs": [
+    {
+      "name": "HEIC photos",
+      "type": "file",
+      "accept": ".heic,.heif",
+      "selector": "#fileInput"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "download or browser result",
+      "formats": [
+        "varies by tool"
+      ]
+    }
+  ],
+  "selectors": {
+    "ready": ".tool-container[data-tool-ready=\"true\"]",
+    "fileInput": "#fileInput",
+    "process": "#processBtn",
+    "log": "#logContent"
+  },
+  "howToUse": [
+    "Drop your HEIC photos in, or click \"Select Photos\" and pick as many as you like",
+    "Choose JPG, PNG or WebP, and a quality level",
+    "Click the Convert button",
+    "Download photos one by one, or all together as a ZIP"
+  ],
+  "useCase": "Open iPhone photos on Windows, or upload them to sites that reject HEIC files.",
+  "keywords": [
+    "heic to jpg",
+    "convert heic to jpg",
+    "heic to png",
+    "heic converter",
+    "heif to jpg",
+    "iphone photo converter",
+    "open heic on windows",
+    "heic to jpg without uploading"
+  ],
+  "externalDownloads": [],
+  "exampleTasks": [
+    "Open https://safewebtool.com/image/heic-to-jpg and use HEIC to JPG."
+  ],
+  "automationNotes": [
+    "Prefer the stable selectors in this contract over visible text where possible.",
+    "Wait for selectors.ready before interacting with the tool UI.",
+    "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+  ]
+}

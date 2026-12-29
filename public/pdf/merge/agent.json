@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "id": "merge",
+  "path": "pdf/merge",
+  "canonicalPath": "/pdf/merge",
+  "canonicalUrl": "https://safewebtool.com/pdf/merge",
+  "category": {
+    "id": "pdf",
+    "name": "PDF Tools"
+  },
+  "name": "Merge PDF",
+  "description": "Combine PDF files into one document in your browser. Put them in any order and download the result. No upload, no watermark, no sign-up.",
+  "privacy": {
+    "mode": "browser-local",
+    "fileUpload": false,
+    "note": "SafeWebTool tools are designed to process user data locally in the browser."
+  },
+  "inputs": [
+    {
+      "name": "PDF files",
+      "type": "file",
+      "accept": "application/pdf",
+      "selector": "#fileInput"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "merged PDF",
+      "formats": [
+        "application/pdf"
+      ],
+      "selector": "#downloadContainer a[download]"
+    }
+  ],
+  "selectors": {
+    "ready": ".tool-container[data-tool-ready=\"true\"]",
+    "fileInput": "#fileInput",
+    "process": "#processBtn",
+    "log": "#logContent"
+  },
+  "howToUse": [
+    "Drop two or more PDFs in, or click \"Select PDFs\"",
+    "Use the arrows to put the files in order",
+    "Click \"Merge PDFs\"",
+    "Download the merged PDF"
+  ],
+  "useCase": "Join contracts, bank statements, scans or applications that you would rather not upload to an unknown server.",
+  "keywords": [
+    "merge pdf",
+    "combine pdf",
+    "join pdf files",
+    "merge pdf without uploading",
+    "pdf merger",
+    "combine pdf files offline",
+    "private pdf merger"
+  ],
+  "externalDownloads": [],
+  "exampleTasks": [
+    "Open https://safewebtool.com/pdf/merge and use Merge PDF."
+  ],
+  "automationNotes": [
+    "Prefer the stable selectors in this contract over visible text where possible.",
+    "Wait for selectors.ready before interacting with the tool UI.",
+    "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+  ]
+}

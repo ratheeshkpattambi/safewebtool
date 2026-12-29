@@ -197,6 +197,7 @@ export class Tool {
    * @param {Object} options - Upload options
    * @param {string} options.acceptTypes - File types to accept (e.g. 'video/*')
    * @param {Function} options.onFileSelected - Callback when a file is selected
+   * @param {Function} [options.onFilesSelected] - Take several files at once instead
    */
   initFileUpload(options = {}) {
     const { dropZone, fileInput } = this.elements;
@@ -211,6 +212,7 @@ export class Tool {
       fileInputId: fileInput.id,
       acceptTypes: options.acceptTypes || '*/*',
       hideDropZoneOnSelect: options.hideDropZoneOnSelect,
+      onFilesSelected: options.onFilesSelected,
       onFileSelected: (file) => {
         this.inputFile = file;
         

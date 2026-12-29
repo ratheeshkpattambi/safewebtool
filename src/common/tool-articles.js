@@ -65,7 +65,7 @@ export const TOOL_ARTICLES = {
         ] }
     ],
     faq: [
-      { q: 'Can I convert HEIC photos from my iPhone?', a: 'Only if your browser can decode HEIC, which Safari on Apple devices generally can and most desktop browsers cannot. Where it is unsupported the file will not load. Exporting as JPEG from the Photos app first is the reliable route.' },
+      { q: 'Can I convert HEIC photos from my iPhone?', a: 'Use the HEIC to JPG tool instead, which decodes HEIC itself. This converter can only open HEIC if your browser supports it, as Safari generally does.' },
       { q: 'Why did my PNG get bigger after converting?', a: 'PNG is lossless, so a photograph re-encoded as PNG stores every pixel exactly and typically grows several times larger than the JPG it came from. That is expected. Use PNG for graphics and text, not photos.' },
       { q: 'Does converting change the image dimensions?', a: 'No. Conversion changes only the encoding. Pixel dimensions are preserved — use the resize tool if you need to change them.' }
     ]
@@ -452,6 +452,74 @@ export const TOOL_ARTICLES = {
       { q: 'Can I use the audio in a video or podcast?', a: 'The model licence, Apache 2.0, permits commercial use. You remain responsible for the text you have it read.' },
       { q: 'Can it clone my voice?', a: 'No. Only the ten built-in voices are available.' },
       { q: 'Can I get an MP3?', a: 'Not directly. The download is a WAV file, which most audio software can convert to MP3.' }
+    ]
+  },
+
+  'image/heic-to-jpg': {
+    article: [
+      { heading: 'Why iPhone photos are HEIC, and why they will not open',
+        body: [
+          'iPhones have saved photos as HEIC since iOS 11 because the files are about half the size of a JPG at similar quality. The catch is support: many Windows PCs, older programs and website upload forms do not accept it. Converting to JPG gives you a file that opens everywhere.',
+          'To avoid the problem in future, open Settings on the iPhone, choose Camera, then Formats, and pick Most Compatible. New photos are then saved as JPG, and take more space.'
+        ] },
+      { heading: 'JPG, PNG or WebP',
+        body: [
+          'JPG at 90% quality, the default, is right for almost every photo. Expect the JPG to be larger than the HEIC, often around twice the size, because JPG compresses less efficiently. That is normal and does not mean quality was added.',
+          'PNG keeps every decoded pixel but makes very large files, so choose it only for further editing. WebP is smaller than JPG and works in all current browsers.'
+        ] },
+      { heading: 'What is kept and what is not',
+        body: [
+          'Photos keep their full resolution and are saved the right way up. Hidden details such as GPS location, date taken and camera settings are not copied to the new file. That is good for sharing, but keep your originals if you sort photos by date.',
+          'For a Live Photo, the still picture is converted. The motion part is stored in a separate video file.'
+        ] }
+    ],
+    faq: [
+      { q: 'Are my photos uploaded?', a: 'No. A decoder of about 3 MB is downloaded to your browser once, and every photo is converted on your own device.' },
+      { q: 'How many photos can I convert at once?', a: 'There is no set limit. Photos are converted one after another, so a large batch simply takes longer. On a phone, convert a large album in smaller groups to avoid running out of memory.' },
+      { q: 'Why does it say my file is not HEIC?', a: 'iPhones often convert photos to JPG automatically when you email them or pick them on a website. If that has happened, the file is already a JPG, even if its name still ends in .heic.' }
+    ]
+  },
+
+  'pdf/jpg-to-pdf': {
+    article: [
+      { heading: 'Each image becomes one page',
+        body: [
+          'Add as many images as you need, use the arrows to order them, and every image is placed on its own page. JPG, PNG, WebP and iPhone HEIC photos can be mixed in the same PDF.',
+          'A4 and US Letter centre each picture and scale it to fit the page without cropping. With Match each image, wide photos get landscape pages and tall ones get portrait. Same as image makes the page exactly the shape of the picture, which is best for screenshots and for reading on screen.'
+        ] },
+      { heading: 'Quality and file size',
+        body: [
+          'JPG and PNG pictures are placed in the PDF without lossy compression, so no quality is lost. The PDF is therefore about as large as your images added together. If it is too big to email, run the photos through the image compressor first.',
+          'There is one exception. Phone photos that carry a rotation tag are redrawn the right way up, because PDF readers ignore that tag and would show them sideways. HEIC photos are converted to JPG, and WebP to PNG.'
+        ] }
+    ],
+    faq: [
+      { q: 'Are my images uploaded?', a: 'No. The PDF is built in your browser, which matters for photos of passports, receipts and signed forms.' },
+      { q: 'Can I search or copy the text in the PDF?', a: 'No. The pages are pictures. To get the words out of a photo, use the image to text tool.' },
+      { q: 'Is there a watermark or a page limit?', a: 'Neither. The only limit is the memory on your device.' }
+    ]
+  },
+
+  'pdf/merge': {
+    article: [
+      { heading: 'Merging without uploading',
+        body: [
+          'PDFs people merge are often the ones they should be careful with: contracts, bank statements, medical letters, job applications. Many online mergers send the files to a server. Here they are read, joined and saved by your own browser.'
+        ] },
+      { heading: 'What carries over',
+        body: [
+          'Pages are copied whole, not turned into pictures, so text stays sharp, selectable and searchable, and images keep their quality. Different page sizes and orientations can sit in one document.',
+          'Bookmarks are not carried over. Fillable form fields may stop being editable, and a digital signature is no longer valid once pages move to a new file. If you need those, keep the originals as well.'
+        ] },
+      { heading: 'If a file will not add',
+        body: [
+          'Each PDF is opened as you add it, and the page count appears next to its name. A file that needs a password is refused, so save an unlocked copy first. If a file is reported as damaged, opening it in a PDF reader and printing it to a new PDF often repairs it.'
+        ] }
+    ],
+    faq: [
+      { q: 'Are my PDFs uploaded?', a: 'No. Everything happens on your device.' },
+      { q: 'Is there a limit on files or pages?', a: 'No fixed limit. Very large scans are limited by the memory on your device, so a computer copes better than a phone.' },
+      { q: 'Can I merge a photo with a PDF?', a: 'Yes, in two steps. Turn the photo into a PDF with the JPG to PDF tool, then merge the two files here.' }
     ]
   },
 

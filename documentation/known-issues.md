@@ -178,7 +178,7 @@ Ranked by risk × absence, the gaps that matter:
 
 ## Open content work
 
-`src/common/tool-articles.js` covers **21 of 34 tools**. The first eight went from 132 to 350-500
+`src/common/tool-articles.js` covers **24 of 37 tools**. The first eight went from 132 to 350-500
 crawler-visible words. The remaining 13 still render
 the short body and are the next unit of work — see the rules in CLAUDE.md before adding
 any, particularly the cloaking and scaled-content constraints.
