@@ -119,7 +119,8 @@ class GrammarFixTool extends Tool {
       const output = await runInference('text-generation', getModel(MODEL_KEY).repo, messages, {
         loadOptions: getPipelineOptions(MODEL_KEY),
         max_new_tokens: maxTokensFor(input),
-        no_repeat_ngram_size: 3,
+        // No no_repeat_ngram_size here: it also bans three-token runs from the user's own
+        // text, so the model could not copy correct words and had to paraphrase.
         onProgress: (progress) => {
           if (progress?.status === 'progress' && typeof progress.progress === 'number') {
             this.updateProgress(Math.min(90, progress.progress * 0.9));
