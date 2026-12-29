@@ -40,7 +40,7 @@
     "Upload your image by dropping it or selecting from your device",
     "Click 90° CW, 90° CCW, 180°, Flip Horizontal, or Flip Vertical — combine as needed",
     "Check the live preview after each step (use Reset to start over)",
-    "Click \"Download Rotated Image\" to save the result"
+    "Click \"Export Rotated Image\", then download the result"
   ],
   "useCase": "Fix sideways phone photos, mirror selfies, or straighten scanned documents without sending your pictures to a server.",
   "keywords": [

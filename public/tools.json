@@ -3,7 +3,7 @@
   "site": {
     "name": "SafeWebTool",
     "url": "https://safewebtool.com",
-    "description": "SafeWebTool is a free, open-source set of in-browser tools for everyday tasks. Your photos, videos, text, and files stay on your computer.",
+    "description": "Free, open-source tools to convert, compress and edit video, images and text in your browser. Nothing is uploaded: your files stay on your device.",
     "privacy": "Your files stay private - processing happens in your browser. **No uploads, no login, no ads, no paywalls**. Free, open-source tools [built by the community](https://github.com/ratheeshkpattambi/safewebtool)."
   },
   "agentPolicy": {
@@ -19,6 +19,7 @@
   "categories": {
     "video": {
       "id": "video",
+      "seoTitle": "Free Online Video Tools, No Upload",
       "name": "Video Tools",
       "description": "Free online video tools for resizing, converting, and analyzing videos. No upload required - all processing happens in your browser.",
       "icon": "🎥",
@@ -31,6 +32,7 @@
     },
     "image": {
       "id": "image",
+      "seoTitle": "Free Online Image Tools, No Upload",
       "name": "Image Tools",
       "description": "Free online image editing and optimization tools. Resize, crop, and convert images without uploading them to a server.",
       "icon": "🖼️",
@@ -43,6 +45,7 @@
     },
     "text": {
       "id": "text",
+      "seoTitle": "Free Online Text & Code Tools",
       "name": "Text Tools",
       "description": "Free online text editing and formatting tools. Edit, validate, and convert text and code formats in your browser.",
       "icon": "📝",
@@ -55,6 +58,7 @@
     },
     "ml": {
       "id": "ml",
+      "seoTitle": "AI Tools in Your Browser: OCR, Speech, More",
       "name": "ML Tools",
       "description": "Run machine learning models locally in your browser. No uploads, no server-side processing.",
       "icon": "🤖",
@@ -68,6 +72,7 @@
     },
     "time": {
       "id": "time",
+      "seoTitle": "Timer, Time Zone & Date Calculators",
       "name": "Time Tools",
       "description": "Simple browser-based time tools for timers, meeting planning, time zones, deadlines, and date math.",
       "icon": "⏱️",
@@ -467,7 +472,7 @@
         "Upload your image by dropping it or selecting from your device",
         "Click 90° CW, 90° CCW, 180°, Flip Horizontal, or Flip Vertical — combine as needed",
         "Check the live preview after each step (use Reset to start over)",
-        "Click \"Download Rotated Image\" to save the result"
+        "Click \"Export Rotated Image\", then download the result"
       ],
       "useCase": "Fix sideways phone photos, mirror selfies, or straighten scanned documents without sending your pictures to a server.",
       "keywords": [
@@ -1039,9 +1044,9 @@
       },
       "howToUse": [
         "Paste your LaTeX source into the editor, or use the built-in template",
-        "Click \"Compile to PDF\" — LaTeX packages are downloaded on first use (~20MB, cached)",
+        "Click \"Compile to PDF\" — the LaTeX engine is downloaded on first use (~15MB)",
         "Preview the PDF inline and download it",
-        "Edit and recompile — subsequent compiles are 1–5 seconds"
+        "Edit and recompile as often as you like"
       ],
       "useCase": "Compile LaTeX documents privately without uploading to Overleaf or any cloud service. Ideal for academic papers, math documents, and technical reports.",
       "keywords": [
@@ -2095,7 +2100,7 @@
         "name": "Video Tools"
       },
       "name": "Video Resize",
-      "description": "Free online video resizer. Change video dimensions and resolution while maintaining quality, all processed locally in your browser.",
+      "description": "Free online video resizer. Change video width, height and resolution with the aspect ratio locked, all processed locally in your browser.",
       "privacy": {
         "mode": "browser-local",
         "fileUpload": false,

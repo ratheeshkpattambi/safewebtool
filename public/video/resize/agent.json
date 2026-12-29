@@ -9,7 +9,7 @@
     "name": "Video Tools"
   },
   "name": "Video Resize",
-  "description": "Free online video resizer. Change video dimensions and resolution while maintaining quality, all processed locally in your browser.",
+  "description": "Free online video resizer. Change video width, height and resolution with the aspect ratio locked, all processed locally in your browser.",
   "privacy": {
     "mode": "browser-local",
     "fileUpload": false,
