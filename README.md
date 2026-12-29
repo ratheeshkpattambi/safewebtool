@@ -8,7 +8,9 @@ Free, open-source browser tools that process everything locally — your files n
 
 **Video** — trim, resize, reverse, re-encode, convert to GIF, convert to MP4, add/remove audio, extract metadata
 
-**Image** — resize, compress, crop, rotate, format convert, passport photo maker
+**Image** — HEIC to JPG, resize, compress, crop, rotate, format convert, passport photo maker
+
+**PDF** — merge PDF, JPG to PDF
 
 **Text** — JSON formatter, YAML validator, Base64, URL encode/decode, word count, remove extra spaces, rich text editor, LaTeX to PDF, AI grammar fix, AI summarizer, AI tone rewriter
 

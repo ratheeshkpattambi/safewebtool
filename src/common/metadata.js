@@ -7,10 +7,10 @@
 export const siteInfo = {
   name: 'SafeWebTool',
   // Search-result title for the homepage; the brand is appended.
-  seoTitle: 'Free Video, Image & Text Tools, No Upload',
+  seoTitle: 'Free Video, Image & PDF Tools, No Upload',
   tagline: 'A safe, open-source collection of everyday tools that run in your browser.',
   philosophy: 'Your files stay private - processing happens in your browser. **No uploads, no login, no ads, no paywalls**. Free, open-source tools [built by the community](https://github.com/ratheeshkpattambi/safewebtool).',
-  description: 'Free, open-source tools to convert, compress and edit video, images and text in your browser. Nothing is uploaded: your files stay on your device.',
+  description: 'Free, open-source tools to convert, compress and edit video, images, PDFs and text in your browser. Nothing is uploaded: your files stay on your device.',
   keywords: ['online tools', 'privacy tools', 'browser tools', 'no upload tools', 'local processing', 'ad-free tools', 'no login']
 };
 
@@ -93,6 +93,14 @@ export const categories = {
     description: 'Free online image editing and optimization tools. Resize, crop, and convert images without uploading them to a server.',
     icon: '🖼️',
     keywords: ['image tools', 'image editor', 'resize images', 'optimize images']
+  },
+  pdf: {
+    id: 'pdf',
+    seoTitle: 'Free PDF Tools Online, No Upload',
+    name: 'PDF Tools',
+    description: 'Free PDF tools that run in your browser. Merge PDF files and turn images into PDFs without uploading your documents to a server.',
+    icon: '📄',
+    keywords: ['pdf tools', 'merge pdf', 'jpg to pdf', 'private pdf tools', 'pdf tools no upload']
   },
   text: {
     id: 'text',
@@ -333,6 +341,27 @@ export const tools = {
       { q: 'How much can it compress an image?', a: 'Typically 40–90% size reduction depending on the image and quality setting, with minimal visible difference at higher quality levels.' }
     ]
   },
+  'image/heic-to-jpg': {
+    id: 'heic-to-jpg',
+    category: 'image',
+    seoTitle: 'HEIC to JPG Converter Free, No Upload',
+    name: 'HEIC to JPG',
+    description: 'Convert iPhone HEIC photos to JPG, PNG or WebP in your browser. Convert many at once, with no upload, no watermark and no sign-up.',
+    icon: '📱',
+    keywords: ['heic to jpg', 'convert heic to jpg', 'heic to png', 'heic converter', 'heif to jpg', 'iphone photo converter', 'open heic on windows', 'heic to jpg without uploading'],
+    howToUse: [
+      'Drop your HEIC photos in, or click "Select Photos" and pick as many as you like',
+      'Choose JPG, PNG or WebP, and a quality level',
+      'Click the Convert button',
+      'Download photos one by one, or all together as a ZIP'
+    ],
+    useCase: 'Open iPhone photos on Windows, or upload them to sites that reject HEIC files.',
+    featured: true,
+    related: ['image/compressor', 'pdf/jpg-to-pdf', 'image/convert'],
+    agent: {
+      inputs: [{ name: 'HEIC photos', type: 'file', accept: '.heic,.heif', selector: '#fileInput' }]
+    }
+  },
   'image/crop': {
     id: 'crop',
     category: 'image',
@@ -365,7 +394,7 @@ export const tools = {
       'Click "Convert Image" and download the result'
     ],
     useCase: 'Convert screenshots, photos, and graphics into the format a website, form, or app requires — without uploading your images to a conversion server.',
-    related: ['image/compressor', 'image/resize', 'image/rotate']
+    related: ['image/heic-to-jpg', 'image/compressor', 'image/resize']
   },
   'image/rotate': {
     id: 'rotate',
@@ -450,6 +479,50 @@ export const tools = {
         'Create a US visa digital JPEG under the target file-size limit.',
         'Create a 4x6 print sheet for local printing.'
       ]
+    }
+  },
+  'pdf/jpg-to-pdf': {
+    id: 'jpg-to-pdf',
+    category: 'pdf',
+    seoTitle: 'JPG to PDF Converter Free, No Upload',
+    name: 'JPG to PDF',
+    description: 'Turn JPG, PNG, WebP and HEIC images into one PDF in your browser. Set the order, page size and margins. No upload, no watermark.',
+    icon: '🖼️',
+    keywords: ['jpg to pdf', 'image to pdf', 'png to pdf', 'heic to pdf', 'photo to pdf', 'convert jpg to pdf', 'combine images into pdf', 'jpg to pdf without uploading'],
+    howToUse: [
+      'Drop your images in, or click "Select Images"',
+      'Use the arrows to put them in order; each image becomes one page',
+      'Choose the page size, orientation and margin',
+      'Click "Create PDF", then download it'
+    ],
+    useCase: 'Send photos of receipts, forms, homework or ID documents as a single PDF without handing them to a website.',
+    featured: true,
+    related: ['pdf/merge', 'image/heic-to-jpg', 'image/compressor'],
+    agent: {
+      inputs: [{ name: 'images', type: 'file', accept: 'image/*,.heic,.heif', selector: '#fileInput' }],
+      outputs: [{ name: 'PDF document', formats: ['application/pdf'], selector: '#downloadContainer a[download]' }]
+    }
+  },
+  'pdf/merge': {
+    id: 'merge',
+    category: 'pdf',
+    seoTitle: 'Merge PDF Files Free, No Upload',
+    name: 'Merge PDF',
+    description: 'Combine PDF files into one document in your browser. Put them in any order and download the result. No upload, no watermark, no sign-up.',
+    icon: '📄',
+    keywords: ['merge pdf', 'combine pdf', 'join pdf files', 'merge pdf without uploading', 'pdf merger', 'combine pdf files offline', 'private pdf merger'],
+    howToUse: [
+      'Drop two or more PDFs in, or click "Select PDFs"',
+      'Use the arrows to put the files in order',
+      'Click "Merge PDFs"',
+      'Download the merged PDF'
+    ],
+    useCase: 'Join contracts, bank statements, scans or applications that you would rather not upload to an unknown server.',
+    featured: true,
+    related: ['pdf/jpg-to-pdf', 'text/latex-pdf', 'image/compressor'],
+    agent: {
+      inputs: [{ name: 'PDF files', type: 'file', accept: 'application/pdf', selector: '#fileInput' }],
+      outputs: [{ name: 'merged PDF', formats: ['application/pdf'], selector: '#downloadContainer a[download]' }]
     }
   },
   'text/editor': {

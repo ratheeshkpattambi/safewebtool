@@ -7,6 +7,9 @@
 //   acceptTypes: 'video/*',           // Optional. Default: '*/*'
 //   onFileSelected: (file) => {...},  // Callback when file is selected
 //   hideDropZoneOnSelect: true        // Optional. Default: true
+//   onFilesSelected: (files) => {...} // Optional. Accept several files at once, as an
+//                                     // array. The tool validates them itself, and the
+//                                     // drop zone stays visible so more can be added.
 // });
 
 export function initFileUpload(options) {
@@ -15,6 +18,7 @@ export function initFileUpload(options) {
     fileInputId,
     acceptTypes = '*/*',
     onFileSelected,
+    onFilesSelected,
     hideDropZoneOnSelect = true
   } = options;
 
@@ -32,6 +36,9 @@ export function initFileUpload(options) {
     fileInput.accept = acceptTypes;
   }
   
+  const multiple = typeof onFilesSelected === 'function';
+  if (multiple) fileInput.multiple = true;
+
   // Handle file selection
   function handleFile(file) {
     if (!file) return;
@@ -66,6 +73,11 @@ export function initFileUpload(options) {
   function handleDrop(e) {
     e.preventDefault();
     dropZone.classList.remove('dragover');
+    if (multiple) {
+      const files = Array.from(e.dataTransfer.files);
+      if (files.length) onFilesSelected(files);
+      return;
+    }
     const file = e.dataTransfer.files[0];
     if (file) handleFile(file);
   }
@@ -86,6 +98,12 @@ export function initFileUpload(options) {
   function handleFileInputChange(e) {
     const target = e.target;
     if (!target || target.id !== fileInputId) return;
+    if (multiple) {
+      const files = Array.from(target.files);
+      target.value = ''; // so the same file can be added again after removing it
+      if (files.length) onFilesSelected(files);
+      return;
+    }
     const file = e.target.files[0];
     if (file) handleFile(file);
   }

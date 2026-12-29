@@ -21,6 +21,13 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <!-- PDF Tools category page -->
+  <url>
+    <loc>https://safewebtool.com/pdf</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
   <!-- Text Tools category page -->
   <url>
     <loc>https://safewebtool.com/text</loc>
@@ -112,6 +119,13 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <!-- HEIC to JPG tool page -->
+  <url>
+    <loc>https://safewebtool.com/image/heic-to-jpg</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
   <!-- Image Crop tool page -->
   <url>
     <loc>https://safewebtool.com/image/crop</loc>
@@ -136,6 +150,20 @@
   <!-- Passport Photo Maker tool page -->
   <url>
     <loc>https://safewebtool.com/image/passport</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- JPG to PDF tool page -->
+  <url>
+    <loc>https://safewebtool.com/pdf/jpg-to-pdf</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <!-- Merge PDF tool page -->
+  <url>
+    <loc>https://safewebtool.com/pdf/merge</loc>
     <lastmod>2026-12-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

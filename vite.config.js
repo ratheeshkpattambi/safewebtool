@@ -77,6 +77,17 @@ export default defineConfig({
             if (id.includes('js-yaml')) {
               return 'vendor-js-yaml';
             }
+            // Large and used by one or two tools each, so they must never join the shared
+            // vendor chunk. fflate is also used by pdf-lib.
+            if (id.includes('heic-to')) {
+              return 'vendor-heic';
+            }
+            if (id.includes('fflate')) {
+              return 'vendor-fflate';
+            }
+            if (/@cantoo\/pdf-lib|culori|node-html-better-parser|html-entities|tslib/.test(id)) {
+              return 'vendor-pdf';
+            }
             if (id.includes('@playwright')) {
               return undefined;
             }
@@ -87,6 +98,10 @@ export default defineConfig({
             return 'video-utils';
           }
           
+          if (id.includes('/common/heic.js') || id.includes('/common/file-list.js')) {
+            return null;
+          }
+
           if (id.includes('/common/')) {
             return 'common';
           }
@@ -104,6 +119,7 @@ export default defineConfig({
     }
   },
   optimizeDeps: {
+    include: ['@cantoo/pdf-lib', 'heic-to', 'fflate'],
     exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', '@ffmpeg/core', 'js-yaml', '@playwright/test']
   }
 }); 

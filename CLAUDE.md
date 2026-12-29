@@ -8,7 +8,7 @@ Privacy-first browser-local tools at safewebtool.com. **Everything runs in the u
    ```bash
    npm run scaffold:tool -- <category>/<tool-id> --name="Tool Name" --icon="🧰" --kind=file
    ```
-   `--kind` is one of: `file` (upload + process button), `text` (input→output textareas), `generator` (options→output). Category must be one of: `video`, `image`, `text`, `ml`, `time`.
+   `--kind` is one of: `file` (upload + process button), `text` (input→output textareas), `generator` (options→output). Category must be one of: `video`, `image`, `pdf`, `text`, `ml`, `time`.
 2. **Implement** the `TODO` inside `src/<category>/<tool-id>.js`. Browser-local logic only.
 3. **Fill in SEO** in `src/common/metadata.js`: replace every `FILL IN` placeholder in your tool's entry (description, keywords, howToUse, useCase). See the template below.
 4. **Test**:
@@ -335,7 +335,9 @@ src/
     tool-registry.js   ← route parsing + dynamic import glob (never add tool-specific cases)
     page-renderers.js  ← category pages + tool page shell
     base.js            ← Tool base class (logs, progress, process button, upload, data-tool-ready)
-    fileUpload.js      ← shared drag/drop (delegated events — survives innerHTML re-renders)
+    fileUpload.js      ← shared drag/drop (delegated events — survives innerHTML re-renders); `onFilesSelected` for several files
+    file-list.js       ← ordered file list with move/remove buttons
+    heic.js            ← HEIC detection + lazy libheif decoder
     utils.js           ← addLog, updateProgress, formatFileSize
     footer-manager.js  ← per-tool footers
   <category>/<toolId>.js  ← tool module: export template + initTool()

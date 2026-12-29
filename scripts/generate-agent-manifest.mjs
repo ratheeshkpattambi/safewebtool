@@ -42,7 +42,7 @@ function inferOutputs(tool) {
 function inferSelectors(tool) {
   return {
     ready: '.tool-container[data-tool-ready="true"]',
-    fileInput: ['image', 'video', 'ml'].includes(tool.category) ? '#fileInput' : undefined,
+    fileInput: ['image', 'video', 'pdf', 'ml'].includes(tool.category) ? '#fileInput' : undefined,
     process: '#processBtn',
     log: '#logContent',
     ...tool.agent?.selectors
@@ -136,7 +136,7 @@ function buildLlmsText(contracts) {
   const lines = [
     '# SafeWebTool',
     '',
-    '> Privacy-focused browser tools for video, image, text, ML, and time utilities. User files should stay in the browser.',
+    '> Privacy-focused browser tools for video, image, PDF, text, ML, and time utilities. User files should stay in the browser.',
     '',
     'Primary site: https://safewebtool.com/',
     'Machine-readable tool catalog: https://safewebtool.com/tools.json',
