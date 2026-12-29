@@ -4,6 +4,11 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
+// BUILT=1 runs the tests against the production bundle in dist/ instead of the dev server.
+// Minification bugs only exist there.
+const built = !!process.env.BUILT;
+const port = built ? 4173 : 5173;
+
 export default defineConfig({
   testDir: './tests',
   timeout: 60 * 1000, // Increased timeout for ML tools
@@ -16,7 +21,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: `http://localhost:${port}`,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -40,8 +45,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
-    port: 5173,
+    command: built ? `npx vite preview --port ${port} --strictPort` : 'npm run dev',
+    port,
     reuseExistingServer: !process.env.CI,
   },
 }); 

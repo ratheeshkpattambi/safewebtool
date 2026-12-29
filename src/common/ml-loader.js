@@ -118,7 +118,7 @@ async function getTransformers() {
  * API still keys on the ORIGINAL Hub URL, so cache contents are not evidence of where
  * bytes came from; assert on toMirrorUrl or on response.url instead.
  */
-${toMirrorUrl.toString()}
+const toMirrorUrl = ${toMirrorUrl.toString()};
 
 const rewrite = (url) => toMirrorUrl(url, MODEL_HOST, PINNED_REVISIONS);
 
@@ -134,7 +134,10 @@ if (MODEL_HOST !== HF_HOST) {
   };
 }
 
-${withTimeout.toString()}
+// Bind injected functions to an explicit name. The production build renames them, so a
+// bare \${fn.toString()} declares e.g. "function we" while this source still calls
+// withTimeout — a ReferenceError that dev-server tests can never see.
+const withTimeout = ${withTimeout.toString()};
 
 // Model init (post-download session creation) and generation each get their own
 // timeout window rather than one covering the whole flow, so a hang is attributed to
@@ -375,6 +378,19 @@ export function cleanGeneratedText(fullText, prompt) {
   let text = fullText || '';
   if (prompt && text.startsWith(prompt)) text = text.slice(prompt.length);
   return text.replace(SPECIAL_TOKEN_RE, '').trim();
+}
+
+/**
+ * Small models often wrap the answer: `The correct sentence would be: "..."`. Remove that
+ * lead-in and the quotes, but only when the user's own text does not start the same way.
+ */
+export function stripReplyWrapper(reply, input) {
+  const leadIn = /^(?:sure[,!.]?\s*)?(?:here(?:'s| is)|the)\s+(?:the\s+)?(?:correct(?:ed)?|revised|fixed)\s+(?:sentence|text|version|paragraph)[^:\n"]{0,40}:\s*/i;
+  let text = reply;
+  if (!leadIn.test(input)) text = text.replace(leadIn, '');
+  const quoted = text.match(/^["“]([^"“”]+)["”]$/);
+  if (quoted && !/^["“]/.test(input)) text = quoted[1];
+  return text.trim();
 }
 
 /**

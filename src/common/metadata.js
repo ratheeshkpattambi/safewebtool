@@ -714,10 +714,10 @@ export const tools = {
     keywords: ['transcription', 'speech to text', 'whisper', 'audio transcription', 'video transcription', 'asr', 'ml', 'ai', 'local ml'],
     howToUse: [
       'Upload an audio or video file',
-      'Select the Whisper model (Tiny English)',
-      'Click "Transcribe Audio" to start processing',
-      'View the transcript with timestamps',
-      'Copy or download in TXT, SRT, or VTT format'
+      'Choose a Whisper model (Tiny English is the default) and tick "Return timestamps" if you need them',
+      'Click "Transcribe Audio/Video" to start processing',
+      'Read the transcript on the page',
+      'Copy the text or download it as a TXT file'
     ],
     useCase: 'Transcribe podcasts, meetings, interviews, lectures, or any audio/video content. Perfect for creating captions, notes, or text records while maintaining complete privacy.',
     related: ['ml/image2text', 'video/trim', 'video/audio']

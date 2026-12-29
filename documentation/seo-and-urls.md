@@ -52,10 +52,10 @@ A flat `.html` file also takes **precedence over a same-named directory**. That 
 lets `dist/video/mp4.html` and `dist/video/mp4/agent.json` coexist: `/video/mp4` serves the
 page and `/video/mp4/agent.json` still serves the contract.
 
-The SPA rewrite in `netlify.toml` (`/* -> /index.html`, status 200) is a *fallback*. If a
-prerendered file is missing, the route silently serves the generic homepage shell with
-homepage metadata instead of 404ing. That is why a broken prerender is invisible to users
-and to smoke tests — always assert on the canonical/title, not just on a 200.
+There is no SPA catch-all rewrite in `netlify.toml`. Every route is prerendered, so a path
+with no file returns `dist/404.html` with a real 404. Do not add `/* -> /index.html` back:
+it turned every typo, and every missing prerendered page, into a 200 with the homepage's
+content. A route added to the client router must therefore also be prerendered.
 
 ## Verifying before you push
 

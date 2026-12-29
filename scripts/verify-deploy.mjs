@@ -60,8 +60,8 @@ async function checkCanonical(path) {
   const title = html.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim();
   if (!title) fail(url, 'no <title> in the served HTML');
 
-  // The SPA rewrite serves the homepage shell for any path with no prerendered file,
-  // so a missing page returns 200 and looks fine. Only the canonical proves otherwise.
+  // Guards against an SPA catch-all being reintroduced: that would serve the homepage
+  // shell with a 200 for a missing page, and only the canonical would prove otherwise.
   if (path !== '/' && canonical && new URL(canonical).pathname === '/') {
     fail(url, 'served the homepage shell (missing prerendered file)');
   }
@@ -88,6 +88,17 @@ async function checkTrailingSlash(path) {
   if (target !== path) fail(url, `expected 301 -> ${path}, got -> ${target}`);
 }
 
+// An unknown URL must be a real 404, not the homepage with a 200.
+async function checkNotFound(path) {
+  const url = `${origin}${path}`;
+  try {
+    const res = await head(url);
+    if (res.status !== 404) fail(url, `expected 404 for an unknown URL, got ${res.status}`);
+  } catch (err) {
+    fail(url, `request failed: ${err.message}`);
+  }
+}
+
 console.log(`verify:deploy — ${origin} (${sitemapPaths.length} sitemap URLs)`);
 
 for (const path of sitemapPaths) {
@@ -99,6 +110,9 @@ const sample = sitemapPaths.filter((p) => p.split('/').length === 3).slice(0, 6)
 for (const path of sample) {
   await checkTrailingSlash(path);
 }
+
+await checkNotFound('/this-page-does-not-exist');
+await checkNotFound('/image/this-tool-does-not-exist');
 
 if (failures.length) {
   console.error(`\n✗ ${failures.length} problem(s):\n`);

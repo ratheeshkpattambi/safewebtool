@@ -184,6 +184,158 @@ export const TOOL_ARTICLES = {
       { q: 'Why is the first transcription slow?', a: 'The model weights have to download before inference can start. That is a one-time cost per model — later runs reuse the cached copy.' },
       { q: 'Can it transcribe a video file?', a: 'Yes. The audio track is extracted from the video in the browser and transcribed the same way.' }
     ]
+  },
+
+  'video/info': {
+    article: [
+      { heading: 'What the report contains',
+        body: [
+          'For the video stream you get width and height, duration, the aspect ratio as a decimal, the container format, the codec (for example h264, hevc or vp9), frame rate, bitrate, pixel format (such as yuv420p), the codec profile, display and sample aspect ratios, and colour space and range where the file declares them.',
+          'For the audio stream you get the codec, the sample rate in kHz, the channel layout (mono, stereo or 5.1) and the bitrate. Fields the file does not declare are simply left out rather than guessed.'
+        ] },
+      { heading: 'How it reads the file',
+        body: [
+          'The file is opened by FFmpeg compiled to WebAssembly, running in your browser tab. It decodes a single frame and discards it, which is enough for FFmpeg to report every stream header without processing the whole video. Width, height and duration are cross-checked against what the browser video element reports.',
+          'Because nothing is uploaded, the file has to fit in your browser memory. Multi-gigabyte files work on a desktop but may fail on a phone.'
+        ] },
+      { heading: 'Reading the numbers',
+        body: [
+          'If a video plays on your computer but not on a phone or TV, the codec and pixel format are the first things to check. H.264 in yuv420p plays nearly everywhere; HEVC, 10-bit pixel formats (yuv420p10le) and VP9 do not.',
+          'A display aspect ratio that differs from width divided by height means the pixels are not square, and players stretch the picture on playback. That is normal for some camcorder and broadcast footage.'
+        ] }
+    ],
+    faq: [
+      { q: 'Can I save the metadata?', a: 'Yes. Download as JSON saves the video, audio and file details to a file named after your video, with empty fields removed.' },
+      { q: 'Does it show where or when a video was recorded?', a: 'No. It reports technical stream properties only. GPS coordinates, camera model and creation date tags are not extracted.' },
+      { q: 'Why is the bitrate missing or different from my editor?', a: 'Some containers, WebM in particular, do not store a per-stream bitrate. In that case the overall file bitrate is shown instead, which includes audio.' }
+    ]
+  },
+
+  'video/trim': {
+    article: [
+      { heading: 'Fast trim first, re-encode only if needed',
+        body: [
+          'The trimmer first tries a stream copy: it cuts the file between your start and end times without decoding or re-encoding anything. That is fast even on long videos, and the output keeps the original quality and the original file format.',
+          'If the stream copy fails for a particular file, the tool falls back to re-encoding the selected range as H.264 MP4 at about 1600 kbps with AAC audio. That path is slower but produces a file that plays almost everywhere.'
+        ] },
+      { heading: 'Why a cut can start slightly early',
+        body: [
+          'Compressed video stores complete pictures only at keyframes, typically every one to several seconds, and every frame between them depends on the one before. A stream copy can only begin cleanly at a keyframe, so the trimmed clip may start a little before the time you chose.',
+          'For most clips this is invisible. If you need a frame-exact start, set the start point a moment before the action you want, or re-encode the result with the re-encode tool.'
+        ] },
+      { heading: 'Setting the range',
+        body: [
+          'Drag the two handles on the timeline, or type times directly. The time fields accept minutes and seconds such as 1:30, or plain seconds such as 90.5.'
+        ] }
+    ],
+    faq: [
+      { q: 'Does trimming reduce video quality?', a: 'Not on the fast path. A stream copy keeps the original video and audio data untouched. Only the fallback re-encode is lossy.' },
+      { q: 'Can I cut out a section from the middle?', a: 'The tool keeps one continuous range. To remove a middle section, trim the two halves separately.' },
+      { q: 'Is my video uploaded?', a: 'No. Trimming runs in your browser through FFmpeg compiled to WebAssembly. The file never leaves your device.' }
+    ]
+  },
+
+  'video/audio': {
+    article: [
+      { heading: 'Two jobs: add sound or remove it',
+        body: [
+          'Remove audio makes a silent copy of your video. The picture stream is copied untouched, so it is fast and lossless, and only the soundtrack is dropped.',
+          'Add audio takes a second file and puts its sound on your video, replacing any audio that was already there. The second file can be an audio file or another video; the tool uses its first audio track.'
+        ] },
+      { heading: 'What happens when the lengths differ',
+        body: [
+          'The output is always the length of your video. If the new audio is longer, it is cut off where the video ends. If it is shorter, the remaining video plays in silence.',
+          'The new soundtrack is encoded as AAC at 128 kbps in an MP4, which every phone, browser and editor accepts. The video stream is copied without re-encoding when the format allows; if it does not, the tool re-encodes it as H.264 so the result still plays.'
+        ] }
+    ],
+    faq: [
+      { q: 'Can I extract the audio from a video as an MP3?', a: 'Not with this tool. It always produces a video. It adds, replaces or removes the soundtrack of a video you already have.' },
+      { q: 'Can I mix new music with the original sound?', a: 'No. Adding audio replaces the existing soundtrack rather than mixing with it.' },
+      { q: 'Why did it say my audio source has no audio track?', a: 'The second file you chose contains no sound stream, for example a screen recording made without audio. Choose a file that plays with sound.' }
+    ]
+  },
+
+  'image/passport-photo': {
+    article: [
+      { heading: 'Sizes this tool produces',
+        body: [
+          'US Passport exports a 600 x 600 pixel JPEG, which is 2 x 2 inches (51 x 51 mm) at 300 DPI. US Visa Digital is also 600 x 600 and tries to keep the file under 240 KB, the limit on the online visa application. The 35 x 45 mm preset, used by the UK, the Schengen countries, India and many others, exports 413 x 531 pixels. The Canada preset is 50 x 70 mm, 591 x 827 pixels.',
+          'Every preset is calculated at 300 DPI, so a file printed at actual size comes out at the physical size the preset names.'
+        ] },
+      { heading: 'Print sheets',
+        body: [
+          'Instead of a single digital file you can download a print sheet: the photo tiled onto a 4 x 6 inch, US Letter or A4 page at 300 DPI. A 4 x 6 print from a pharmacy kiosk or photo lab is usually the cheapest way to get physical passport photos. Print at 100% scale with no fit-to-page option, or the photos come out the wrong size.'
+        ] },
+      { heading: 'Getting a photo that is accepted',
+        body: [
+          'Auto Align Face uses a MediaPipe face detection model that runs in your browser to centre and scale your face to the guide. You can then drag, zoom and rotate by hand.',
+          'The tool does not change your background, lighting or expression, and it does not retouch, since most authorities reject edited photos. Take the picture facing the camera against a plain, light wall with even light. Rules differ by country, and Canada usually requires a photo from a commercial photographer, so check your issuing authority before submitting.'
+        ] }
+    ],
+    faq: [
+      { q: 'Is my photo uploaded anywhere?', a: 'No. Cropping, face alignment and export all run in your browser. Only the face detection model is downloaded, once; your photo stays on your device.' },
+      { q: 'Can it remove or whiten the background?', a: 'No. Photograph yourself against a plain light background instead. Many authorities also reject photos with an artificially replaced background.' },
+      { q: 'How big is the head supposed to be?', a: 'For a US passport, roughly 1 to 1 3/8 inches from chin to top of head on the 2 x 2 inch photo. Zoom until your face fills the on-screen guide.' }
+    ]
+  },
+
+  'ml/image2text': {
+    article: [
+      { heading: 'How the text is recognised',
+        body: [
+          'Text recognition uses Tesseract, a long-established open-source OCR engine, compiled to WebAssembly and run in your browser. The engine and the language data for the language you pick download on first use; the image itself stays on your device.',
+          'You can choose from 22 languages, including English, French, German, Spanish, Russian, Arabic, Chinese (Simplified and Traditional), Japanese and Korean, and Indian scripts such as Hindi, Bengali, Tamil, Telugu, Malayalam, Kannada, Gujarati, Marathi, Punjabi and Urdu. Picking the language that is actually in the image matters more than anything else for accuracy.'
+        ] },
+      { heading: 'What gives good results',
+        body: [
+          'OCR works best on printed text: screenshots, scanned pages, and photos of documents taken straight on with even light. It struggles with handwriting, stylised fonts, text over busy backgrounds, and photos taken at a steep angle.',
+          'Every result carries a confidence score. Above 80% the text is usually clean; below 60% expect errors, and a sharper, better-lit or tighter-cropped image will help more than anything else.'
+        ] }
+    ],
+    faq: [
+      { q: 'Is my image uploaded for OCR?', a: 'No. Recognition runs locally in your browser. Only the OCR engine and language data are downloaded.' },
+      { q: 'Can it read handwriting?', a: 'Poorly. Tesseract is trained on printed text. Neat block capitals sometimes work; cursive generally does not.' },
+      { q: 'How do I get the text out?', a: 'Copy Text puts it on your clipboard, and Download as TXT saves it as a plain text file.' }
+    ]
+  },
+
+  'text/word-count': {
+    article: [
+      { heading: 'How each number is counted',
+        body: [
+          'Words are runs of characters separated by whitespace, so hyphenated words and contractions count as one word and a number counts as a word. This matches how most word processors count.',
+          'Characters are reported twice: with spaces, which is what most social media and form limits measure, and without spaces, which some translation and publishing rates use. Sentences are counted at full stops, question marks, exclamation marks and ellipses. Paragraphs are blocks separated by a blank line.',
+          'Reading time assumes 200 words per minute, a typical rate for reading on screen.'
+        ] },
+      { heading: 'Why count locally',
+        body: [
+          'Stats update as you type, and nothing you paste is sent anywhere. That makes it safe for unpublished manuscripts, essays before submission, legal text or client copy.'
+        ] }
+    ],
+    faq: [
+      { q: 'Why does my count differ slightly from Word or Google Docs?', a: 'Editors disagree on edge cases such as dashes surrounded by spaces, URLs and numbers with spaces in them. Differences are usually a handful of words in several thousand.' },
+      { q: 'Does it count abbreviations like "e.g." as sentence ends?', a: 'Yes. The sentence count is a punctuation-based estimate, so abbreviations with full stops can raise it slightly.' },
+      { q: 'Is there a length limit?', a: 'No fixed limit. Very long texts are limited only by your browser.' }
+    ]
+  },
+
+  'time/timezone-converter': {
+    article: [
+      { heading: 'Daylight saving time is handled for the date you pick',
+        body: [
+          'Conversions use the time zone database built into your browser, the same IANA data your operating system uses, and are calculated for the specific date you enter. That matters because daylight saving time starts and ends on different dates in different countries: London and New York are usually five hours apart, but for a few weeks each spring and autumn they are four.',
+          'Zones are named by region, such as America/New_York or Asia/Kolkata, rather than abbreviations like EST or IST. Abbreviations are ambiguous, since IST means India, Ireland or Israel depending on who writes it, and they do not say whether daylight saving applies.'
+        ] },
+      { heading: 'Comparing several cities at once',
+        body: [
+          'The converter shows your chosen time alongside four other zones, by default New York, London, India and Singapore, each with its UTC offset. The source zone defaults to your own device time zone. Use it to check a meeting time across a distributed team; the meeting planner tool goes further and finds overlapping working hours.'
+        ] }
+    ],
+    faq: [
+      { q: 'Why is the offset different from last month?', a: 'One of the zones has entered or left daylight saving time. The converter uses the rules for the date you entered, so the offset is correct for that date.' },
+      { q: 'Does India observe daylight saving time?', a: 'No. Asia/Kolkata is UTC+5:30 all year, so its offset from Europe and North America changes twice a year when they switch.' },
+      { q: 'Is any data sent to a server?', a: 'No. Conversion is done by your browser using its built-in time zone data.' }
+    ]
   }
 };
 

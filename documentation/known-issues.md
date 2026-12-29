@@ -172,16 +172,14 @@ Ranked by risk × absence, the gaps that matter:
    cross-origin import ([face_detect.js:1](../src/ml/face_detect.js#L1)), *and*
    an unmirrored WASM root. Highest risk in the repo.
 2. **`ml/image2text`** — zero real tests and the floating `tesseract.js@4` pin.
-3. **`text/yaml`** — parses user input through a dependency with an open high-severity
-   DoS advisory (below).
+3. **`text/yaml`** — parses user input through a dependency with a history of DoS advisories.
 
 ---
 
 ## Open content work
 
-`src/common/tool-articles.js` covers **8 of 34 tools** (image/compressor, image/convert,
-image/resize, video/gif, video/reverse, video/mp4, text/json-formatter, ml/transcribe).
-Those pages went from 132 to 350-500 crawler-visible words. The remaining 26 still render
+`src/common/tool-articles.js` covers **15 of 34 tools**. The first eight went from 132 to 350-500
+crawler-visible words. The remaining 19 still render
 the short body and are the next unit of work — see the rules in CLAUDE.md before adding
 any, particularly the cloaking and scaled-content constraints.
 
@@ -222,20 +220,11 @@ the growth.
 
 ## Theme 7 — Dependency hygiene
 
-- **`js-yaml@4.3.0` — high severity, ships to the browser.** Quadratic CPU consumption in
-  `!!omap` resolution (GHSA-5p4m-2wfm-xmqj); the fix was not backported to 4.x. This is a
-  runtime dependency bundled into `vendor-js-yaml` (43.9 KB) and consumed by
-  [`text/yaml.js`](../src/text/yaml.js), a tool whose entire purpose is parsing pasted
-  YAML. Impact is bounded (a user can only wedge their own tab) but it is a live advisory
-  on shipped code. 5.x is available; the tool uses only `load`/`dump`, so the migration
-  is small. **This is also the tool with no test** — write one first, then upgrade.
 - **`@ffmpeg/core-mt` is still in `dependencies`** despite being explicitly banned in
   `CLAUDE.md`. A dependency that is installed but forbidden is a trap for exactly the
   reader who checks `package.json` before checking the docs. Remove it.
 - **`@ffmpeg/core` belongs in `devDependencies`** — nothing imports it; it is only a file
   source for `scripts/copy-ffmpeg-files.mjs`.
-- Three further advisories (`browserslist`, `nanoid`, `postcss-selector-parser`) are
-  dev-only and clear with `npm audit fix`.
 
 ---
 
@@ -250,10 +239,10 @@ Ordered so that each step protects the ones after it.
 | 3 | Pin `tesseract.js`; mirror the MediaPipe WASM root | Step 1 will already be failing on these | S |
 | 4 | Revoke object URLs in `Tool.destroy()` | Base-class change — do it before more tools are written against the helpers | S |
 | 5 | Migrate `transcribe.js` to `ml-loader` + `whisper-base` | The big one; steps 1–2 make it safe, and it deletes v2 Transformers.js | M |
-| 6 | `js-yaml` 5.x — with a `text/yaml` test written first | Closes the only browser-shipped advisory | S–M |
+| 6 | `js-yaml` 5.x — with a `text/yaml` test written first | 4.3.3 has no open advisory, but 4.x gets fixes late | S–M |
 | 7 | Tests for `face_detect`, `image2text`, `yaml` | Highest risk × zero coverage | M |
 | 8 | Split `metadata.js` into runtime index + lazy SEO map | Structural, no incident pressure, do it deliberately | M |
-| 9 | Drop `@ffmpeg/core-mt`; move `@ffmpeg/core` to devDeps; `npm audit fix` | Pure cleanup | XS |
+| 9 | Drop `@ffmpeg/core-mt`; move `@ffmpeg/core` to devDeps | Pure cleanup | XS |
 
 Steps 1–4 and 9 are a single afternoon and remove most of the outstanding *silent
 failure* surface. Steps 5–8 are the real architectural work.

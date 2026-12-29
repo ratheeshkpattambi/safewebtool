@@ -141,6 +141,18 @@ for (const categoryId of Object.keys(categories)) {
   }
 }
 
+// A function serialised into a worker with .toString() must be bound to an explicit name.
+// The production build renames functions, so a bare injection leaves the worker calling a
+// name that no longer exists. This killed text-to-speech in production while every
+// dev-server test passed.
+for (const entry of readdirSync(srcDir, { recursive: true })) {
+  if (!String(entry).endsWith('.js')) continue;
+  const source = readFileSync(path.join(srcDir, String(entry)), 'utf8');
+  for (const [, name] of source.matchAll(/^[ \t]*\$\{(\w+)\.toString\(\)\}/gm)) {
+    reportError(`src/${entry} injects ${name}.toString() without a name; write "const ${name} = \${${name}.toString()};".`);
+  }
+}
+
 for (const warning of warnings) {
   console.warn(`WARN ${warning}`);
 }

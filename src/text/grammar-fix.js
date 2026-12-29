@@ -1,8 +1,8 @@
 import { Tool } from '../common/base.js';
-import { runInference, cleanGeneratedText, trimForModel } from '../common/ml-loader.js';
+import { runInference, cleanGeneratedText, stripReplyWrapper, trimForModel } from '../common/ml-loader.js';
 import { getModel, getPipelineOptions } from '../common/ml-models.js';
 
-const MODEL_KEY = 'smollm2-135m';
+const MODEL_KEY = 'smollm2-360m';
 const modelSizeMB = Math.round(getModel(MODEL_KEY).approxBytes / 1e6);
 const MAX_NEW_TOKENS = 512;
 
@@ -133,7 +133,7 @@ class GrammarFixTool extends Tool {
       this.updateProgress(95);
 
       const generated = output?.[0]?.generated_text ?? '';
-      const cleaned = cleanGeneratedText(generated);
+      const cleaned = stripReplyWrapper(cleanGeneratedText(generated), input);
 
       this.elements.outputText.value = cleaned;
       this.elements.copyBtn.disabled = !cleaned;
