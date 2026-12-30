@@ -47,10 +47,13 @@
       "id": "pdf",
       "seoTitle": "Free PDF Tools Online, No Upload",
       "name": "PDF Tools",
-      "description": "Free PDF tools that run in your browser. Merge PDF files and turn images into PDFs without uploading your documents to a server.",
+      "description": "Free PDF tools that run in your browser. Compress, sign, redact and merge PDFs, or turn images into one, without uploading your documents to a server.",
       "icon": "📄",
       "keywords": [
         "pdf tools",
+        "compress pdf",
+        "sign pdf",
+        "redact pdf",
         "merge pdf",
         "jpg to pdf",
         "private pdf tools",
@@ -102,6 +105,138 @@
     }
   },
   "tools": {
+    "image/card-wallet": {
+      "schemaVersion": "1.0",
+      "id": "card-wallet",
+      "path": "image/card-wallet",
+      "canonicalPath": "/image/card-wallet",
+      "canonicalUrl": "https://safewebtool.com/image/card-wallet",
+      "category": {
+        "id": "image",
+        "name": "Image Tools"
+      },
+      "name": "Gym & Loyalty Card Wallet",
+      "description": "Turn a photo of your gym, library or loyalty card into a clean barcode or QR code on your phone. Free, no app, no account, and your cards stay on your device.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "photo of a code",
+          "type": "file",
+          "accept": "image/*,.heic,.heif",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "card picture",
+          "formats": [
+            "image/png"
+          ],
+          "selector": "#saveImage"
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Tap \"Take or choose a photo\" and use a photo or screenshot of the code",
+        "Give the card a name and a colour, then save it",
+        "Tap the card to show it full screen at the gym or till",
+        "Tap \"Save as picture\" to keep a copy in your photos"
+      ],
+      "useCase": "Leave the plastic gym, library and loyalty cards at home without paying for a card app.",
+      "keywords": [
+        "gym card on phone",
+        "loyalty card wallet",
+        "scan barcode to phone",
+        "save qr code to phone",
+        "digital membership card",
+        "add gym card to phone free",
+        "barcode card app free"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/image/card-wallet and use Gym & Loyalty Card Wallet."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
+    "image/compress-to-size": {
+      "schemaVersion": "1.0",
+      "id": "compress-to-size",
+      "path": "image/compress-to-size",
+      "canonicalPath": "/image/compress-to-size",
+      "canonicalUrl": "https://safewebtool.com/image/compress-to-size",
+      "category": {
+        "id": "image",
+        "name": "Image Tools"
+      },
+      "name": "Compress Image to Size",
+      "description": "Get a photo or signature under a form limit such as 20 KB, 50 KB or 100 KB, at exact pixel dimensions if you need them. Runs in your browser, no upload.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "photo",
+          "type": "file",
+          "accept": "image/*,.heic,.heif",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compressed JPG",
+          "formats": [
+            "image/jpeg"
+          ],
+          "selector": "#downloadContainer a[download]"
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Drop your photo in, or click \"Select photo\"",
+        "Choose the size limit from the form",
+        "Enter width and height only if the form asks for exact pixels",
+        "Click \"Compress photo\" and download the JPG"
+      ],
+      "useCase": "Upload a photo or signature to an exam, job, visa or government form that rejects large files.",
+      "keywords": [
+        "compress image to 50kb",
+        "compress image to 100kb",
+        "compress image to 20kb",
+        "resize image to 50kb",
+        "reduce photo size in kb",
+        "photo size for online form",
+        "compress jpeg to 200kb"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/image/compress-to-size and use Compress Image to Size."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
     "image/compressor": {
       "schemaVersion": "1.0",
       "id": "compressor",
@@ -835,6 +970,72 @@
         "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
       ]
     },
+    "pdf/compress": {
+      "schemaVersion": "1.0",
+      "id": "compress",
+      "path": "pdf/compress",
+      "canonicalPath": "/pdf/compress",
+      "canonicalUrl": "https://safewebtool.com/pdf/compress",
+      "category": {
+        "id": "pdf",
+        "name": "PDF Tools"
+      },
+      "name": "Compress PDF",
+      "description": "Make a PDF small enough to upload. Choose the limit, such as 200 KB, 500 KB or 1 MB, and download a PDF that fits. Runs in your browser with no upload.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "PDF file",
+          "type": "file",
+          "accept": "application/pdf",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compressed PDF",
+          "formats": [
+            "application/pdf"
+          ],
+          "selector": "#downloadContainer a[download]"
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Drop your PDF in, or click \"Select PDF\"",
+        "Choose the size limit the website gives you",
+        "Click \"Compress PDF\"",
+        "Check the result and download it"
+      ],
+      "useCase": "Get a scan, application or visa document under the limit when a website says the file is too large.",
+      "keywords": [
+        "compress pdf",
+        "compress pdf to 200kb",
+        "compress pdf to 500kb",
+        "reduce pdf size",
+        "compress pdf to 1mb",
+        "pdf too large to upload",
+        "compress pdf without uploading"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/pdf/compress and use Compress PDF."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
     "pdf/jpg-to-pdf": {
       "schemaVersion": "1.0",
       "id": "jpg-to-pdf",
@@ -961,6 +1162,139 @@
       "externalDownloads": [],
       "exampleTasks": [
         "Open https://safewebtool.com/pdf/merge and use Merge PDF."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
+    "pdf/redact": {
+      "schemaVersion": "1.0",
+      "id": "redact",
+      "path": "pdf/redact",
+      "canonicalPath": "/pdf/redact",
+      "canonicalUrl": "https://safewebtool.com/pdf/redact",
+      "category": {
+        "id": "pdf",
+        "name": "PDF Tools"
+      },
+      "name": "Redact PDF",
+      "description": "Black out names, account numbers and addresses in a PDF so they cannot be copied back out. Draw boxes or mark every match of a word. No upload.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "PDF file",
+          "type": "file",
+          "accept": "application/pdf",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "redacted PDF",
+          "formats": [
+            "application/pdf"
+          ],
+          "selector": "#downloadContainer a[download]"
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Drop your PDF in, or click \"Select PDF\"",
+        "Drag boxes over what should go, or type a word and click \"Mark all\"",
+        "Check every page",
+        "Click \"Redact and save\" and download the new PDF"
+      ],
+      "useCase": "Share a bank statement, contract or medical letter without the parts nobody else should see.",
+      "keywords": [
+        "redact pdf",
+        "redact pdf free",
+        "black out text in pdf",
+        "remove sensitive information from pdf",
+        "redact pdf online",
+        "hide text in pdf permanently",
+        "redact bank statement"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/pdf/redact and use Redact PDF."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
+    "pdf/sign": {
+      "schemaVersion": "1.0",
+      "id": "sign",
+      "path": "pdf/sign",
+      "canonicalPath": "/pdf/sign",
+      "canonicalUrl": "https://safewebtool.com/pdf/sign",
+      "category": {
+        "id": "pdf",
+        "name": "PDF Tools"
+      },
+      "name": "Sign PDF",
+      "description": "Sign a PDF in your browser. Draw, type or photograph your signature, add the date or other text, place it anywhere and download. No account, no watermark, no upload.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "PDF file",
+          "type": "file",
+          "accept": "application/pdf",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "signed PDF",
+          "formats": [
+            "application/pdf"
+          ],
+          "selector": "#downloadContainer a[download]"
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Drop your PDF in, or click \"Select PDF\"",
+        "Draw your signature, type your name, or use a photo of your signature",
+        "Click \"Place signature\", then drag it into position",
+        "Add the date or other text if you need it",
+        "Click \"Save signed PDF\" and download it"
+      ],
+      "useCase": "Sign a lease, contract, permission slip or form without printing it or handing it to a website.",
+      "keywords": [
+        "sign pdf",
+        "sign pdf free",
+        "add signature to pdf",
+        "esign pdf without uploading",
+        "fill and sign pdf",
+        "signature on pdf",
+        "sign pdf on iphone"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/pdf/sign and use Sign PDF."
       ],
       "automationNotes": [
         "Prefer the stable selectors in this contract over visible text where possible.",
@@ -2042,6 +2376,72 @@
         "Use audio from one video in another video.",
         "Remove audio from a video and download a silent MP4.",
         "Add an audio file to a silent video while keeping files in the browser."
+      ],
+      "automationNotes": [
+        "Prefer the stable selectors in this contract over visible text where possible.",
+        "Wait for selectors.ready before interacting with the tool UI.",
+        "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+      ]
+    },
+    "video/compress": {
+      "schemaVersion": "1.0",
+      "id": "compress",
+      "path": "video/compress",
+      "canonicalPath": "/video/compress",
+      "canonicalUrl": "https://safewebtool.com/video/compress",
+      "category": {
+        "id": "video",
+        "name": "Video Tools"
+      },
+      "name": "Compress Video to Size",
+      "description": "Make a video fit under a size limit for Discord, email or a form. Choose the size and the quality is worked out for you. No upload, no watermark.",
+      "privacy": {
+        "mode": "browser-local",
+        "fileUpload": false,
+        "note": "SafeWebTool tools are designed to process user data locally in the browser."
+      },
+      "inputs": [
+        {
+          "name": "video",
+          "type": "file",
+          "accept": "video/*",
+          "selector": "#fileInput"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "compressed MP4",
+          "formats": [
+            "video/mp4"
+          ],
+          "selector": "#downloadContainer a[download]"
+        }
+      ],
+      "selectors": {
+        "ready": ".tool-container[data-tool-ready=\"true\"]",
+        "fileInput": "#fileInput",
+        "process": "#processBtn",
+        "log": "#logContent"
+      },
+      "howToUse": [
+        "Drop your video in, or click \"Select video\"",
+        "Choose the size it has to fit under",
+        "Click \"Compress video\" and keep the page open",
+        "Watch the result and download the MP4"
+      ],
+      "useCase": "Send a clip on Discord or by email when it is over the limit, without a watermark or an account.",
+      "keywords": [
+        "compress video for discord",
+        "compress video to 20mb",
+        "compress video to 10mb",
+        "reduce video size",
+        "video too large to send",
+        "compress video for email",
+        "make video smaller"
+      ],
+      "externalDownloads": [],
+      "exampleTasks": [
+        "Open https://safewebtool.com/video/compress and use Compress Video to Size."
       ],
       "automationNotes": [
         "Prefer the stable selectors in this contract over visible text where possible.",

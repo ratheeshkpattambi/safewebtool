@@ -21,6 +21,141 @@
  * with no entry here.
  */
 export const TOOL_ARTICLES = {
+  'pdf/compress': {
+    article: [
+      { heading: 'How it gets a PDF under the limit',
+        body: [
+          'First, only the photos inside the PDF are made smaller, in five steps from light to strong, stopping at the first one that fits. Text, links and form fields are left alone, so the text stays sharp and searchable. For most scans and photo-heavy files that is enough.',
+          'If it is not, the pages themselves are turned into pictures, starting at 150 dots per inch and going down to 70. That works on almost anything, but the text can no longer be selected. The result tells you which of the two happened, and you can switch the second step off.'
+        ] },
+      { heading: 'Why your PDF is so big',
+        body: [
+          'Text takes very little space. A long report can be under 200 KB. What fills a PDF is pictures, usually pages scanned in full colour or photographed with a phone. If your file is large and has no photos, embedded fonts are the likely cause, and there is less to gain.'
+        ] },
+      { heading: 'Limits and units',
+        body: [
+          'Some websites count a megabyte as 1,000,000 bytes and others as 1,048,576. This tool aims for the smaller number, so the file passes either way.'
+        ] }
+    ],
+    faq: [
+      { q: 'Is my PDF uploaded?', a: 'No. It is compressed by your own browser and never leaves your device.' },
+      { q: 'Can every PDF reach 100 KB?', a: 'No. One or two pages usually can. A twenty-page scan cannot and stay readable. The tool then gives you the smallest version it could make and says so.' },
+      { q: 'Does it work with a password-protected PDF?', a: 'No. Save an unlocked copy first.' }
+    ]
+  },
+
+  'pdf/sign': {
+    article: [
+      { heading: 'Three ways to make a signature',
+        body: [
+          'Draw it with a finger, pen or mouse. Type your name to get it in a handwriting style from your device. Or sign on white paper and take a photo: the paper is made see-through and only the ink is kept, which gives the most natural result.'
+        ] },
+      { heading: 'What gets saved',
+        body: [
+          'Your signature is placed on the page as a picture, and the rest of the document stays as it was, with its text still selectable. You can put it on several pages, and add the date, your initials or a tick.',
+          'This is the kind of signature you would get by printing, signing and scanning. It is not a certificate-based digital signature, which proves who signed and shows whether the file changed later. If someone asks for a certified or qualified signature, you need a signing service. Adding anything to a PDF that already has such a signature makes that signature invalid, and the tool warns you first.'
+        ] }
+    ],
+    faq: [
+      { q: 'Does anyone get a copy of my signature?', a: 'No. It is drawn and placed in your browser, and it is forgotten when you leave the page.' },
+      { q: 'Can I send it to someone else to sign?', a: 'Not from here. Send them the PDF, and they can sign it on this page too.' },
+      { q: 'How do I move the signature without a mouse?', a: 'Select it with the Tab key, then use the arrow keys. Plus and minus change the size, and Delete removes it.' }
+    ]
+  },
+
+  'pdf/redact': {
+    article: [
+      { heading: 'Why a black box is not enough',
+        body: [
+          'A PDF keeps its text separately from anything drawn on top of it. If you cover a line with a black rectangle in an ordinary editor, the line is still there, and anyone can select it, copy it and paste it somewhere else. Courts, companies and government offices have all published secrets this way.',
+          'This tool makes a new PDF from pictures of the pages with the boxes already painted in. The original text, notes, form values, attachments and document details are not copied across, so there is nothing under the boxes to find.'
+        ] },
+      { heading: 'What you give up',
+        body: [
+          'Because every page becomes a picture, at 200 dots per inch, text in the new file cannot be selected or searched, links no longer work, and the file may be larger. That applies to pages without boxes too: PDF pages share data, and leaving some as they were could carry a hidden copy along.'
+        ] },
+      { heading: 'Check before you share',
+        body: [
+          'Mark all finds a word wherever the PDF spells it the same way. It cannot find text inside scans, or a name that is misspelled or split in two. Look through every page, and remember that the text around a box can give away what was in it.'
+        ] }
+    ],
+    faq: [
+      { q: 'Is my document uploaded?', a: 'No. It is opened and saved by your own browser.' },
+      { q: 'Can the redaction be undone?', a: 'Not from the new file, because the covered text is not in it. Keep your original somewhere safe if you need it.' },
+      { q: 'Why is the new file called redacted.pdf?', a: 'File names often contain a name or account number, so the original name is not reused.' }
+    ]
+  },
+
+  'image/compress-to-size': {
+    article: [
+      { heading: 'How it finds the best photo that fits',
+        body: [
+          'It looks for the highest JPEG quality that stays under your limit. If quality would have to drop below half, it makes the picture smaller instead, because a slightly smaller sharp photo looks better than a large blocky one.',
+          'If you enter exact pixels, the size is kept and only the quality changes. The photo is cropped around its centre to fit the shape, never stretched. If the face ends up off centre, crop the photo first.'
+        ] },
+      { heading: 'Reading what the form asks for',
+        body: [
+          'Forms often give two rules, for example 200 × 230 pixels and 20 to 50 KB. Enter the pixels, choose the upper limit, and check the size shown in the result. The tool aims as close to the upper limit as it can, but a very small picture may stay below the lower one even at the best quality.'
+        ] },
+      { heading: 'What changes in the file',
+        body: [
+          'The result is always a JPG, which is what almost every form accepts. See-through areas become white. Location and camera details from your phone are not copied into the new file.'
+        ] }
+    ],
+    faq: [
+      { q: 'Is my photo uploaded?', a: 'No. It is compressed in your browser.' },
+      { q: 'Can I use an iPhone photo?', a: 'Yes. HEIC photos are converted automatically.' },
+      { q: 'Will 20 KB still look good?', a: 'At form sizes, a few hundred pixels wide, usually yes. A large photo squeezed to 20 KB will become a small picture.' }
+    ]
+  },
+
+  'image/card-wallet': {
+    article: [
+      { heading: 'More than a photo of your card',
+        body: [
+          'A photo of a barcode is often blurry, tilted or has glare on it, and scanners struggle with that. This tool reads the code and draws it again with perfectly sharp edges and the white border scanners expect. It then reads its own drawing and compares it with your card, so you only get a card that matches exactly.',
+          'It reads QR, Aztec, Data Matrix and PDF417 codes and the usual barcodes on membership and shop cards, such as Code 128, Code 39, EAN and UPC.'
+        ] },
+      { heading: 'Do you have an iPhone with iOS 27?',
+        body: [
+          'Then Apple Wallet can do this itself, for free. Open Wallet, tap +, and choose Create a Pass. That puts the card in Wallet and on your Apple Watch, which no web page can do, because Wallet passes need a signature from Apple. This tool is for older iPhones, Android phones, and anyone who wants the code as a picture.'
+        ] },
+      { heading: 'At the gym door',
+        body: [
+          'Tap the card, and the code fills a white screen that stays on. Turn your brightness up if the scanner hesitates. If reception is poor where you use it, tap Save as picture once at home, and open the card from your photos.'
+        ] }
+    ],
+    faq: [
+      { q: 'Where are my cards kept?', a: 'Only in this browser, on this device. Clearing your browsing data removes them, and some browsers clear sites you have not opened for a while, so save a picture as a backup.' },
+      { q: 'My gym app shows a code that keeps changing. Will this work?', a: 'No. A changing code is made to stop copies, so use the gym’s own app.' },
+      { q: 'Will every scanner accept it?', a: 'Most scanners that read phone screens will. Some older laser scanners only read printed cards.' }
+    ]
+  },
+
+  'video/compress': {
+    article: [
+      { heading: 'How the size is worked out',
+        body: [
+          'File size is bitrate times length. The tool measures how long your video is, divides the limit by that, and sets the bitrate to match. It then picks a frame size that still looks good at that bitrate, from 1080p down to 240p. It never enlarges a video, and it limits it to 30 frames per second.',
+          'If the first try comes out slightly over, it encodes again a little lower, up to three times.'
+        ] },
+      { heading: 'What to expect',
+        body: [
+          'A one-minute clip fits in 20 MB at 720p or better. Ten minutes in 20 MB will look rough, because there is simply not enough room. Trimming the parts you do not need helps more than anything else.',
+          'The work is done by your own device, so it takes a while: often longer than the video itself, and longer still on a phone. Keep the page open. Videos over 1 GB are more than a browser can hold.'
+        ] },
+      { heading: 'Common limits',
+        body: [
+          'Discord accounts without Nitro can send files up to 20 MB, raised from 10 MB in August 2026. Gmail takes attachments up to 25 MB. Limits change, so if a service refuses your file, choose the next size down.'
+        ] }
+    ],
+    faq: [
+      { q: 'Is my video uploaded?', a: 'No. It is compressed in your browser.' },
+      { q: 'Is there a watermark?', a: 'No.' },
+      { q: 'Which format do I get?', a: 'An MP4 with H.264 video and AAC sound, which plays almost everywhere. Location and other details stored by the camera are removed.' }
+    ]
+  },
+
   'time/timer': {
     article: [
       { heading: 'Timing a plank without touching your phone',

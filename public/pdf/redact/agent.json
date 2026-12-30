@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "id": "redact",
+  "path": "pdf/redact",
+  "canonicalPath": "/pdf/redact",
+  "canonicalUrl": "https://safewebtool.com/pdf/redact",
+  "category": {
+    "id": "pdf",
+    "name": "PDF Tools"
+  },
+  "name": "Redact PDF",
+  "description": "Black out names, account numbers and addresses in a PDF so they cannot be copied back out. Draw boxes or mark every match of a word. No upload.",
+  "privacy": {
+    "mode": "browser-local",
+    "fileUpload": false,
+    "note": "SafeWebTool tools are designed to process user data locally in the browser."
+  },
+  "inputs": [
+    {
+      "name": "PDF file",
+      "type": "file",
+      "accept": "application/pdf",
+      "selector": "#fileInput"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "redacted PDF",
+      "formats": [
+        "application/pdf"
+      ],
+      "selector": "#downloadContainer a[download]"
+    }
+  ],
+  "selectors": {
+    "ready": ".tool-container[data-tool-ready=\"true\"]",
+    "fileInput": "#fileInput",
+    "process": "#processBtn",
+    "log": "#logContent"
+  },
+  "howToUse": [
+    "Drop your PDF in, or click \"Select PDF\"",
+    "Drag boxes over what should go, or type a word and click \"Mark all\"",
+    "Check every page",
+    "Click \"Redact and save\" and download the new PDF"
+  ],
+  "useCase": "Share a bank statement, contract or medical letter without the parts nobody else should see.",
+  "keywords": [
+    "redact pdf",
+    "redact pdf free",
+    "black out text in pdf",
+    "remove sensitive information from pdf",
+    "redact pdf online",
+    "hide text in pdf permanently",
+    "redact bank statement"
+  ],
+  "externalDownloads": [],
+  "exampleTasks": [
+    "Open https://safewebtool.com/pdf/redact and use Redact PDF."
+  ],
+  "automationNotes": [
+    "Prefer the stable selectors in this contract over visible text where possible.",
+    "Wait for selectors.ready before interacting with the tool UI.",
+    "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+  ]
+}

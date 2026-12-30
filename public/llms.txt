@@ -15,6 +15,10 @@ Sitemap: https://safewebtool.com/sitemap.xml
 
 ## Tool URLs
 
+- Gym & Loyalty Card Wallet: https://safewebtool.com/image/card-wallet
+  - Agent contract: https://safewebtool.com/image/card-wallet/agent.json
+- Compress Image to Size: https://safewebtool.com/image/compress-to-size
+  - Agent contract: https://safewebtool.com/image/compress-to-size/agent.json
 - Image Compressor: https://safewebtool.com/image/compressor
   - Agent contract: https://safewebtool.com/image/compressor/agent.json
 - Image Format Converter: https://safewebtool.com/image/convert
@@ -38,10 +42,16 @@ Sitemap: https://safewebtool.com/sitemap.xml
   - Agent contract: https://safewebtool.com/ml/text-to-speech/agent.json
 - Audio/Video Transcription: https://safewebtool.com/ml/transcribe
   - Agent contract: https://safewebtool.com/ml/transcribe/agent.json
+- Compress PDF: https://safewebtool.com/pdf/compress
+  - Agent contract: https://safewebtool.com/pdf/compress/agent.json
 - JPG to PDF: https://safewebtool.com/pdf/jpg-to-pdf
   - Agent contract: https://safewebtool.com/pdf/jpg-to-pdf/agent.json
 - Merge PDF: https://safewebtool.com/pdf/merge
   - Agent contract: https://safewebtool.com/pdf/merge/agent.json
+- Redact PDF: https://safewebtool.com/pdf/redact
+  - Agent contract: https://safewebtool.com/pdf/redact/agent.json
+- Sign PDF: https://safewebtool.com/pdf/sign
+  - Agent contract: https://safewebtool.com/pdf/sign/agent.json
 - Base64 Encode & Decode: https://safewebtool.com/text/base64
   - Agent contract: https://safewebtool.com/text/base64/agent.json
 - Text Editor: https://safewebtool.com/text/editor
@@ -76,6 +86,8 @@ Sitemap: https://safewebtool.com/sitemap.xml
   - Agent contract: https://safewebtool.com/time/timezone-converter/agent.json
 - Add or Remove Audio from Video: https://safewebtool.com/video/audio
   - Agent contract: https://safewebtool.com/video/audio/agent.json
+- Compress Video to Size: https://safewebtool.com/video/compress
+  - Agent contract: https://safewebtool.com/video/compress/agent.json
 - Video to GIF: https://safewebtool.com/video/gif
   - Agent contract: https://safewebtool.com/video/gif/agent.json
 - Extract Video Metadata: https://safewebtool.com/video/info
