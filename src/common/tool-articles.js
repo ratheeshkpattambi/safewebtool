@@ -21,6 +21,27 @@
  * with no entry here.
  */
 export const TOOL_ARTICLES = {
+  'time/timer': {
+    article: [
+      { heading: 'Timing a plank without touching your phone',
+        body: [
+          'Tap Start, put the phone on the floor and get into position. The get-ready count is 2 seconds by default and goes up to 15 if you need longer to get down. A high tone means go, and the last three seconds of every set are counted with beeps, so you never have to lift your head to look.',
+          'Sets of 20 seconds or longer get a double beep at halfway, which is the moment to switch sides in a side plank or a stretch. You can turn it off if you do not need it.',
+          'If you feel strong, tap +10 sec to extend the set you are in. Pause keeps your place, and the End button only appears once you have paused, so a stray touch cannot throw the workout away.'
+        ] },
+      { heading: 'Sound and music on iPhone',
+        body: [
+          'Beeps play over your music rather than stopping it. The price is that they follow the silent switch, like other web page sounds. If your phone lives in silent mode, turn on Sound in silent mode; iPhone may then pause your music, because a web page cannot have both.',
+          'The screen is kept on while the timer runs. If you do lock the phone, the timer still shows the right time when you come back, but no web page can beep while iPhone is locked. For that you need an installed app.'
+        ] }
+    ],
+    faq: [
+      { q: 'Can I save my workout?', a: 'Yes. Set the time, sets and rest, then tap Save this workout. Up to eight are kept in this browser on this device, and nothing is sent anywhere.' },
+      { q: 'Are there ads or a subscription?', a: 'No. There are no ads, no account and nothing to buy.' },
+      { q: 'Can it count up instead of down?', a: 'Yes. Change Show from Time left to Time passed. The set still ends at the time you chose.' }
+    ]
+  },
+
   'image/compressor': {
     article: [
       { heading: 'What compression actually does to your image',

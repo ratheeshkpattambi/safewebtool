@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
           frequency: { set value(/** @type {number} */ hz) { tone.hz = hz; } },
           connect: (/** @type {any} */ x) => x,
           start: (/** @type {number} */ at) => { tone.at = at; log.tones.push(tone); },
-          stop: (/** @type {number | undefined} */ at) => { if (at === undefined) tone.stopped = true; },
+          stop: (/** @type {number | undefined} */ at) => { if (at === undefined && tone.at > Date.now() / 1000) tone.stopped = true; },
         };
       }
     }
@@ -67,21 +67,21 @@ async function choose(page, { preset = '0:30', ready = '0', sets = '1', rest = '
 }
 
 test('counts you in, then counts down, by default', async ({ page }) => {
-  await expect(page.locator('#readySelect')).toHaveValue('5');
-  await expect(page.locator('#minutesWheel')).toHaveAttribute('aria-valuenow', '1');
+  await expect(page.locator('#readySelect')).toHaveValue('2');
+  await expect(page.locator('#minutesWheel')).toHaveAttribute('aria-valuenow', '2');
 
   await page.click(start);
   await expect(page.locator('#timerPhase')).toHaveText('Get ready');
-  await expect(page.locator(display)).toHaveText(/^[45]$/);
+  await expect(page.locator(display)).toHaveText(/^[12]$/);
 
-  await page.clock.runFor(5000);
+  await page.clock.runFor(2000);
   await expect(page.locator('#timerPhase')).toHaveText('Go');
   await page.clock.runFor(10000);
-  await expect(page.locator(display)).toHaveText(/^0:(50|49)$/);
+  await expect(page.locator(display)).toHaveText(/^1:(50|49)$/);
 
-  await page.clock.runFor(51000);
+  await page.clock.runFor(111000);
   await expect(page.locator('#timerPhase')).toHaveText('Done');
-  await expect(page.locator(display)).toHaveText('1:00');
+  await expect(page.locator(display)).toHaveText('2:00');
 });
 
 test('can show time passed instead', async ({ page }) => {
@@ -210,15 +210,91 @@ test('wheels set the time and settings are remembered', async ({ page }) => {
   await page.locator('#secondsWheel').evaluate((el) => { el.scrollTop = 40 * 15; });
   await expect(page.locator('#minutesWheel')).toHaveAttribute('aria-valuenow', '2');
   await expect(page.locator('#secondsWheel')).toHaveAttribute('aria-valuenow', '15');
-  await page.selectOption('#readySelect', '2');
+  await page.selectOption('#readySelect', '10');
   await page.reload();
   await expect(page.locator('#minutesWheel')).toHaveAttribute('aria-valuenow', '2');
   await expect(page.locator('#secondsWheel')).toHaveAttribute('aria-valuenow', '15');
-  await expect(page.locator('#readySelect')).toHaveValue('2');
+  await expect(page.locator('#readySelect')).toHaveValue('10');
 
   await page.locator('#minutesWheel').evaluate((el) => { el.scrollTop = 0; });
   await page.locator('#secondsWheel').evaluate((el) => { el.scrollTop = 0; });
   await expect(page.locator(start)).toBeDisabled();
+});
+
+test('saves a workout, loads it again, and removes it', async ({ page }) => {
+  await choose(page, { preset: '1:00', sets: '3', rest: '20' });
+  await expect(page.locator(start)).toHaveText('Start · 3:40');
+  await page.click('#saveBtn');
+  await page.reload();
+  await choose(page, { preset: '5:00' });
+  await page.getByRole('button', { name: '3 × 1:00 / 0:20' }).click();
+  await expect(page.locator('#minutesWheel')).toHaveAttribute('aria-valuenow', '1');
+  await expect(page.locator('#setsSelect')).toHaveValue('3');
+  await expect(page.locator('#restSelect')).toHaveValue('20');
+  await page.click('#saveBtn');
+  await expect(page.locator('#favorites button')).toHaveCount(1);
+});
+
+test('adds time mid-set and beeps at the new end only', async ({ page }) => {
+  await choose(page);
+  await page.click(start);
+  await page.clock.runFor(26900);
+  await page.click('#extraBtn');
+  await page.clock.runFor(3500);
+  await expect(page.locator('#timerPhase')).toHaveText('Go');
+  await page.clock.runFor(10500);
+  await expect(page.locator('#timerPhase')).toHaveText('Done');
+  await expect(page.locator(display)).toHaveText('0:40');
+  const { tones } = await log(page);
+  const kept = tones.filter((/** @type {any} */ t) => !t.stopped);
+  const go = kept.find((/** @type {any} */ t) => t.hz === 1175).at;
+  const beeps = kept.filter((/** @type {any} */ t) => t.hz === 740).map((/** @type {any} */ t) => Math.round(t.at - go));
+  expect(beeps).toEqual([37, 38, 39]);
+});
+
+test('rest can be skipped, a set cannot', async ({ page }) => {
+  await choose(page, { sets: '2', rest: '180' });
+  await page.click(start);
+  await expect(page.locator('#skipBtn')).toBeHidden();
+  await page.clock.runFor(31000);
+  await page.click('#skipBtn');
+  await expect(page.locator('#timerPhase')).toHaveText('Go');
+  await expect(page.locator('#timerSet')).toHaveText('Set 2 of 2');
+  await page.clock.runFor(31000);
+  await expect(page.locator('#timerPhase')).toHaveText('Done');
+});
+
+test('signals halfway, and stays silent when sound is off', async ({ page }) => {
+  await choose(page);
+  await page.selectOption('#soundSelect', 'off');
+  await page.click(start);
+  await page.clock.runFor(15500);
+  await expect(page.locator('#timerPhase')).toHaveText('Halfway');
+  await page.clock.runFor(16000);
+  await expect(page.locator('#timerPhase')).toHaveText('Done');
+  expect((await log(page)).tones).toHaveLength(0);
+});
+
+test('gets its sound back by itself after a phone call', async ({ page }) => {
+  await page.evaluate(() => {
+    const w = /** @type {any} */ (window);
+    const Original = w.AudioContext;
+    w.AudioContext = class extends Original { constructor() { super(); w.__context = this; } };
+  });
+  await choose(page);
+  await page.click(start);
+  await page.clock.runFor(5000);
+  await page.evaluate(() => { /** @type {any} */ (window).__context.state = 'interrupted'; });
+  await page.clock.runFor(2000);
+  expect(await page.evaluate(() => /** @type {any} */ (window).__context.state)).toBe('running');
+});
+
+test('people with the first version\u2019s saved defaults get the new ones', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('safewebtool.timer.settings', JSON.stringify({ seconds: 60, ready: 5, sets: 3 })));
+  await page.reload();
+  await expect(page.locator('#minutesWheel')).toHaveAttribute('aria-valuenow', '2');
+  await expect(page.locator('#readySelect')).toHaveValue('2');
+  await expect(page.locator('#setsSelect')).toHaveValue('3');
 });
 
 test('Start is on screen without scrolling on a small iPhone', async ({ page }) => {

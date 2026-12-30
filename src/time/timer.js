@@ -3,8 +3,11 @@ import { Tool } from '../common/base.js';
 const SETTINGS_KEY = 'safewebtool.timer.settings';
 const SESSION_KEY = 'safewebtool.timer.session';
 const DISMISS_KEY = 'safewebtool.timer.iosInstallBannerDismissed';
-// Written by earlier versions; still read so nobody loses their last duration.
-const OLD_DURATION_KEY = 'safewebtool.timer.durationMs';
+const FAVORITES_KEY = 'safewebtool.timer.favorites';
+/** Raise when a default changes, so people who never picked a value get the new one. */
+const SETTINGS_VERSION = 2;
+const MAX_FAVORITES = 8;
+const EXTRA_SECONDS = 10;
 const OLD_TICK_KEY = 'safewebtool.timer.tickEnabled';
 
 const MAX_MINUTES = 99;
@@ -85,6 +88,12 @@ export const template = `
     }
     .timer-presets button[aria-pressed="true"] { background: #ff9f0a; color: #000; font-weight: 600; }
 
+    .timer-favorites { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 14px; padding: 0 16px; }
+    .timer-favorites::-webkit-scrollbar { display: none; }
+    .timer-favorites button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #1c1c1e; color: #fff; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .timer-favorites button[aria-pressed="true"] { background: #ff9f0a; color: #000; }
+    .timer-favorites #saveBtn { background: transparent; color: #ff9f0a; padding: 0 8px; }
+
     .timer-list { border-radius: 12px; background: #1c1c1e; overflow: hidden; }
     .timer-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 0 14px; font-size: 17px; }
     .timer-row + .timer-row { border-top: 1px solid #2f2f33; }
@@ -106,7 +115,7 @@ export const template = `
     .timer-face { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
     #timerPhase { font-size: 30px; line-height: 1.1; font-weight: 700; color: var(--phase); }
     #timerSet { font-size: 20px; font-weight: 600; min-height: 26px; color: #d1d1d6; }
-    .timer-ring { position: relative; width: min(100%, 56svh, 520px); aspect-ratio: 1; container-type: inline-size; display: grid; place-items: center; }
+    .timer-ring { position: relative; width: min(100%, 50svh, 520px); aspect-ratio: 1; container-type: inline-size; display: grid; place-items: center; }
     .timer-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
     .timer-ring circle { fill: none; stroke-width: 5; stroke: #1c1c1e; }
     .timer-ring #timerProgress { stroke: var(--phase); stroke-linecap: round; stroke-dasharray: ${RING_LENGTH}; transition: stroke-dashoffset ${LOOP_MS}ms linear; }
@@ -115,6 +124,9 @@ export const template = `
     #timerDisplay[data-size="single"] { font-size: 56cqw; color: var(--phase); }
     #timerStatus { font-size: 15px; line-height: 1.35; min-height: 20px; text-align: center; color: #98989f; }
     .timer-app[data-state="paused"] #timerDisplay { opacity: .5; }
+    .timer-extras { display: flex; gap: 12px; min-height: 44px; }
+    .timer-extras button { min-height: 44px; min-width: 96px; padding: 0 18px; border-radius: 22px; background: #1c1c1e; color: #fff; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .timer-extras button:active { opacity: .7; }
     /* Readable from the floor, and with the sound off. */
     .timer-app[data-state="done"] { background: #0a3d1a; }
     .timer-app[data-state="done"] :is(#timerPhase, #timerSet, #timerStatus) { color: #fff; }
@@ -141,7 +153,8 @@ export const template = `
       #timerSet { font-size: 16px; min-height: 0; }
       .timer-ring { width: 100%; aspect-ratio: auto; container-type: normal; }
       .timer-ring svg { display: none; }
-      .timer-ring #timerDisplay { font-size: min(30vw, 56svh); line-height: 1; }
+      .timer-ring #timerDisplay { font-size: min(30vw, 50svh); }
+      .timer-extras { position: absolute; top: 8px; right: calc(env(safe-area-inset-right) + 16px); }
       .timer-actions { padding-top: 6px; }
       .timer-actions button { min-height: 50px; font-size: 19px; }
     }
@@ -165,6 +178,8 @@ export const template = `
           ${PRESETS.map((s) => `<button type="button" class="presetBtn" data-seconds="${s}">${formatClock(s)}</button>`).join('')}
         </div>
 
+        <div id="favorites" class="timer-favorites" role="group" aria-label="Saved workouts"></div>
+
         <div class="timer-list">
           <label class="timer-row"><span>Get ready</span>
             <select id="readySelect">${options([0, 2, 3, 5, 10, 15], (s) => (s ? `${s} sec` : 'Off'))}</select></label>
@@ -174,6 +189,10 @@ export const template = `
             <select id="restSelect">${options([0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180], (s) => (s ? formatClock(s) : 'None'))}</select></label>
           <label class="timer-row"><span>Show</span>
             <select id="directionSelect"><option value="down">Time left</option><option value="up">Time passed</option></select></label>
+          <label class="timer-row"><span>Sound</span>
+            <select id="soundSelect"><option value="clear">Clear</option><option value="soft">Soft</option><option value="loud">Loud</option><option value="off">Off</option></select></label>
+          <label class="timer-row"><span>Halfway signal</span>
+            <input id="halfToggle" type="checkbox" class="timer-switch"></label>
           <label class="timer-row"><span>Tick every second</span>
             <input id="tickToggle" type="checkbox" class="timer-switch"></label>
           <label class="timer-row" id="silentRow"><span style="padding-top: 8px">Sound in silent mode<small>May pause your music. Off: beeps play over it.</small></span>
@@ -191,6 +210,10 @@ export const template = `
           <div id="timerDisplay" role="timer"></div>
         </div>
         <div id="timerSet"></div>
+        <div class="timer-extras">
+          <button id="extraBtn" type="button" aria-label="Add ${EXTRA_SECONDS} seconds">+${EXTRA_SECONDS} sec</button>
+          <button id="skipBtn" type="button">Skip</button>
+        </div>
         <div id="timerStatus"></div>
       </div>
 
@@ -239,13 +262,8 @@ function isStandaloneMode() {
   return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 }
 
-/** The whole workout as back-to-back phases, each a whole number of seconds. */
-function buildPhases({ seconds, ready, sets, rest }) {
-  const phases = ready ? [{ type: 'ready', seconds: ready, set: 1 }] : [];
-  for (let set = 1; set <= sets; set += 1) {
-    phases.push({ type: 'work', seconds, set });
-    if (rest && set < sets) phases.push({ type: 'rest', seconds: rest, set: set + 1 });
-  }
+/** Phases placed one after the other: `start` and `end` are seconds into the workout. */
+function placePhases(phases) {
   let start = 0;
   return phases.map((phase) => {
     const placed = { ...phase, start, end: start + phase.seconds };
@@ -254,8 +272,23 @@ function buildPhases({ seconds, ready, sets, rest }) {
   });
 }
 
+/** The whole workout as back-to-back phases, each a whole number of seconds. */
+function buildPhases({ seconds, ready, sets, rest }) {
+  const phases = ready ? [{ type: 'ready', seconds: ready, set: 1 }] : [];
+  for (let set = 1; set <= sets; set += 1) {
+    phases.push({ type: 'work', seconds, set, half: seconds >= 20 ? Math.ceil(seconds / 2) : null });
+    if (rest && set < sets) phases.push({ type: 'rest', seconds: rest, set: set + 1 });
+  }
+  return placePhases(phases);
+}
+
+function describeWorkout({ seconds, sets, rest }) {
+  if (sets === 1) return formatClock(seconds);
+  return `${sets} × ${formatClock(seconds)}${rest ? ` / ${formatClock(rest)}` : ''}`;
+}
+
 /** Which sound, if any, belongs to a whole second of the workout. */
-function cueAt(phases, second, tick) {
+function cueAt(phases, second, { tick, half }) {
   const total = phases.at(-1).end;
   if (second >= total) return second === total ? 'finish' : null;
   const phase = phases.find((p) => second < p.end);
@@ -263,11 +296,18 @@ function cueAt(phases, second, tick) {
   if (second === phase.start && phase.type === 'work') return 'go';
   if (second === phase.start && phase.type === 'rest') return 'rest';
   if (left <= 3) return 'countdown';
-  if (phase.type === 'work' && phase.seconds >= 20 && left === Math.floor(phase.seconds / 2)) return 'half';
+  if (half && phase.half && second === phase.start + phase.half) return 'half';
   return tick && phase.type === 'work' ? 'tick' : null;
 }
 
-/** [frequency Hz, start s, length s, volume]. Sine waves: loud enough without being shrill. */
+/** Loud adds overtones, which carry over music better than volume alone. */
+const SOUNDS = {
+  clear: { wave: 'sine', pitch: 1, gain: 1 },
+  soft: { wave: 'sine', pitch: 0.6, gain: 0.5 },
+  loud: { wave: 'square', pitch: 1.35, gain: 1.25 },
+};
+
+/** [frequency Hz, start s, length s, volume] */
 const CUES = {
   tick: [[1100, 0, 0.03, 0.12]],
   countdown: [[740, 0, 0.12, 0.6]],
@@ -309,7 +349,7 @@ class TimerTool extends Tool {
     return Object.fromEntries([
       'timerApp', 'timerSetup', 'timerFace', 'timerPhase', 'timerDisplay', 'timerSet', 'timerStatus',
       'timerProgress', 'minutesWheel', 'secondsWheel', 'readySelect', 'setsSelect', 'restSelect', 'restRow',
-      'directionSelect', 'tickToggle', 'silentToggle', 'silentRow', 'startPauseBtn', 'endBtn',
+      'directionSelect', 'soundSelect', 'halfToggle', 'favorites', 'extraBtn', 'skipBtn', 'tickToggle', 'silentToggle', 'silentRow', 'startPauseBtn', 'endBtn',
       'iosInstallBanner', 'dismissInstallBanner', 'logHeader', 'logContent'
     ].map((id) => [id, id]));
   }
@@ -370,15 +410,20 @@ class TimerTool extends Tool {
 
   loadSettings() {
     const saved = readStored(SETTINGS_KEY) || {};
-    const oldSeconds = Math.round(Number(readStored(OLD_DURATION_KEY)) / 1000);
+    if (saved.version !== SETTINGS_VERSION) {
+      delete saved.seconds;
+      delete saved.ready;
+    }
     const pick = (value, min, max, fallback) => (Number.isInteger(value) && value >= min && value <= max ? value : fallback);
-    const maxSeconds = MAX_MINUTES * 60 + 59;
     return {
-      seconds: pick(saved.seconds, 1, maxSeconds, pick(oldSeconds, 1, maxSeconds, 60)),
-      ready: pick(saved.ready, 0, 15, 5),
+      version: SETTINGS_VERSION,
+      seconds: pick(saved.seconds, 1, MAX_MINUTES * 60 + 59, 120),
+      ready: pick(saved.ready, 0, 15, 2),
       sets: pick(saved.sets, 1, 20, 1),
       rest: pick(saved.rest, 0, 180, 15),
       direction: saved.direction === 'up' ? 'up' : 'down',
+      sound: saved.sound === 'off' || SOUNDS[saved.sound] ? saved.sound : 'clear',
+      half: saved.half !== false,
       tick: saved.tick ?? readStored(OLD_TICK_KEY) !== false,
       silent: saved.silent === true
     };
@@ -397,11 +442,17 @@ class TimerTool extends Tool {
 
     const selects = { readySelect: 'ready', setsSelect: 'sets', restSelect: 'rest' };
     for (const [id, key] of Object.entries(selects)) {
-      el[id].value = String(this.settings[key]);
       el[id].addEventListener('change', () => this.changeSettings({ [key]: Number(el[id].value) }));
     }
     el.directionSelect.value = this.settings.direction;
     el.directionSelect.addEventListener('change', () => this.changeSettings({ direction: el.directionSelect.value }));
+    el.soundSelect.value = this.settings.sound;
+    el.soundSelect.addEventListener('change', () => {
+      this.changeSettings({ sound: el.soundSelect.value });
+      this.previewSound();
+    });
+    el.halfToggle.checked = this.settings.half;
+    el.halfToggle.addEventListener('change', () => this.changeSettings({ half: el.halfToggle.checked }));
     el.tickToggle.checked = this.settings.tick;
     el.tickToggle.addEventListener('change', () => this.changeSettings({ tick: el.tickToggle.checked }));
     el.silentRow.hidden = !('audioSession' in navigator);
@@ -415,11 +466,38 @@ class TimerTool extends Tool {
       });
     });
 
+    this.favorites = (readStored(FAVORITES_KEY) || []).filter((f) => f?.seconds > 0 && f.sets > 0);
+    el.favorites.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (button?.id === 'saveBtn') this.toggleFavorite();
+      else if (button) {
+        this.changeSettings({ ...this.favorites[Number(button.dataset.index)] });
+        this.positionWheels();
+      }
+    });
+
+    el.extraBtn.addEventListener('click', () => this.addTime());
+    el.skipBtn.addEventListener('click', () => this.skipPhase());
     el.startPauseBtn.addEventListener('click', () => this.primaryAction());
     el.endBtn.addEventListener('click', () => this.end());
     // iOS only grants sound and the wake lock inside a tap, and can take both away (a call,
     // Low Power Mode, a reload). Any later touch quietly gets them back.
     el.timerApp.addEventListener('pointerup', () => this.wakeUp());
+  }
+
+  isCurrent(favorite) {
+    return ['seconds', 'ready', 'sets', 'rest'].every((key) => favorite[key] === this.settings[key]);
+  }
+
+  toggleFavorite() {
+    const others = this.favorites.filter((f) => !this.isCurrent(f));
+    if (others.length === this.favorites.length) {
+      const { seconds, ready, sets, rest } = this.settings;
+      others.unshift({ seconds, ready, sets, rest });
+    }
+    this.favorites = others.slice(0, MAX_FAVORITES);
+    store(FAVORITES_KEY, this.favorites);
+    this.renderSetup();
   }
 
   buildWheel(wheel, max) {
@@ -477,8 +555,20 @@ class TimerTool extends Tool {
     document.querySelectorAll('.presetBtn').forEach((button) => {
       button.setAttribute('aria-pressed', String(Number(button.dataset.seconds) === seconds));
     });
+    el.readySelect.value = String(this.settings.ready);
+    el.setsSelect.value = String(sets);
+    el.restSelect.value = String(this.settings.rest);
     el.restRow.hidden = sets < 2;
-    if (this.state === 'idle') el.startPauseBtn.disabled = seconds === 0;
+
+    const saved = this.favorites.some((f) => this.isCurrent(f));
+    el.favorites.innerHTML = this.favorites.map((f, i) =>
+      `<button type="button" data-index="${i}" aria-pressed="${this.isCurrent(f)}">${describeWorkout(f)}</button>`).join('')
+      + `<button type="button" id="saveBtn">${saved ? '★ Remove from saved' : '☆ Save this workout'}</button>`;
+
+    if (this.state !== 'idle') return;
+    el.startPauseBtn.disabled = seconds === 0;
+    const total = buildPhases(this.settings).at(-1).end;
+    el.startPauseBtn.textContent = sets > 1 && seconds ? `Start · ${formatClock(total)}` : 'Start';
   }
 
   setupInstallBanner() {
@@ -527,6 +617,32 @@ class TimerTool extends Tool {
     this.enter('running');
   }
 
+  get currentPhase() {
+    return this.phases.find((p) => this.elapsedMs < p.end * 1000) || this.phases.at(-1);
+  }
+
+  /** Beeps already handed to the audio clock belong to the old schedule. */
+  reschedule() {
+    this.silence();
+    this.nextCueSecond = Math.ceil(this.elapsedMs / 1000);
+    this.saveSession();
+    this.tick();
+  }
+
+  addTime() {
+    if (this.state !== 'running') return;
+    const current = this.currentPhase;
+    this.phases = placePhases(this.phases.map((p) => (p === current ? { ...p, seconds: p.seconds + EXTRA_SECONDS } : p)));
+    this.reschedule();
+  }
+
+  skipPhase() {
+    const phase = this.currentPhase;
+    if (this.state !== 'running' || phase.type === 'work') return;
+    this.startedAt = Date.now() - phase.end * 1000;
+    this.reschedule();
+  }
+
   finish() {
     this.enter('done');
     if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 400]);
@@ -554,6 +670,7 @@ class TimerTool extends Tool {
   }
 
   tick() {
+    this.recoverAudio();
     this.scheduleCues();
     this.renderFace();
     if (this.elapsedMs >= this.phases.at(-1).end * 1000) this.finish();
@@ -615,6 +732,8 @@ class TimerTool extends Tool {
     const total = phases.at(-1).end;
     const elapsed = Math.min(this.elapsedMs / 1000, total);
 
+    el.extraBtn.hidden = state !== 'running';
+    el.skipBtn.hidden = state !== 'running' || this.currentPhase.type === 'work';
     if (state === 'done') {
       const worked = phases.filter((p) => p.type === 'work').reduce((sum, p) => sum + p.seconds, 0);
       const late = Math.floor((Date.now() - this.startedAt) / 1000 - total);
@@ -632,7 +751,8 @@ class TimerTool extends Tool {
     const left = phase.seconds - passed;
     const sets = phases.at(-1).set;
     el.timerApp.dataset.phase = phase.type;
-    this.setText(el.timerPhase, state === 'paused' ? 'Paused' : { ready: 'Get ready', work: 'Go', rest: 'Rest' }[phase.type]);
+    const halfway = this.settings.half && phase.half && passed >= phase.half && passed < phase.half + 3;
+    this.setText(el.timerPhase, state === 'paused' ? 'Paused' : halfway ? 'Halfway' : { ready: 'Get ready', work: 'Go', rest: 'Rest' }[phase.type]);
     if (phase.type === 'ready') this.showTime(String(Math.ceil(left)));
     else if (phase.type === 'work' && this.settings.direction === 'up') this.showTime(formatClock(Math.floor(passed)));
     else this.showTime(formatClock(Math.ceil(left)));
@@ -649,7 +769,7 @@ class TimerTool extends Tool {
   /** Tell people about a problem while they can still do something about it. */
   renderHint() {
     let hint = '';
-    if (this.audioContext?.state !== 'running') hint = 'Tap anywhere to turn the sound on';
+    if (this.settings.sound !== 'off' && this.audioContext?.state !== 'running') hint = 'Tap anywhere to turn the sound on';
     else if (!('wakeLock' in navigator)) hint = 'This browser can’t keep the screen on. Raise Auto-Lock in your phone’s settings.';
     else if (this.wakeLock) hint = 'Screen stays on';
     else if (!this.wakeLockPending) hint = 'The screen may turn off. Tap anywhere to keep it on.';
@@ -684,12 +804,30 @@ class TimerTool extends Tool {
     if (this.audioContext.state !== 'running') this.audioContext.resume().catch(() => {});
   }
 
+  /** A call or Siri interrupts the sound; ask for it back every second, without a tap. */
+  recoverAudio() {
+    const context = this.audioContext;
+    if (!context || context.state === 'running' || Date.now() - (this.lastRecovery || 0) < 1000) return;
+    this.lastRecovery = Date.now();
+    context.resume().catch(() => {});
+  }
+
+  previewSound() {
+    this.unlockAudio();
+    this.audioContext?.resume().then(() => {
+      if (this.destroyed || this.state !== 'idle') return;
+      this.silence();
+      this.play('countdown', 0.05);
+      this.play('go', 0.6);
+    }).catch(() => {});
+  }
+
   scheduleCues() {
     const elapsed = this.elapsedMs;
     const last = this.phases.at(-1).end;
     while (this.nextCueSecond <= last && this.nextCueSecond * 1000 <= elapsed + CUE_LOOKAHEAD_MS) {
       const inMs = this.nextCueSecond * 1000 - elapsed;
-      const cue = cueAt(this.phases, this.nextCueSecond, this.settings.tick);
+      const cue = this.settings.sound === 'off' ? null : cueAt(this.phases, this.nextCueSecond, this.settings);
       // The first cue may wait for the audio to wake up; anything older was missed while locked.
       if (cue && this.audioContext?.state !== 'running' && inMs > -200) return;
       if (cue && inMs > -400) this.play(cue, Math.max(0, inMs) / 1000);
@@ -700,11 +838,15 @@ class TimerTool extends Tool {
   play(cue, delay) {
     const context = this.audioContext;
     if (context?.state !== 'running') return;
-    for (const [frequency, offset, length, volume] of CUES[cue]) {
+    const sound = SOUNDS[this.settings.sound];
+    if (!sound) return;
+    for (const [frequency, offset, length, level] of CUES[cue]) {
+      const volume = level * sound.gain;
       const at = context.currentTime + delay + offset;
       const oscillator = context.createOscillator();
       const gain = context.createGain();
-      oscillator.frequency.value = frequency;
+      oscillator.type = sound.wave;
+      oscillator.frequency.value = frequency * sound.pitch;
       gain.gain.setValueAtTime(0.0001, at);
       gain.gain.exponentialRampToValueAtTime(volume, at + 0.008);
       gain.gain.setValueAtTime(volume, at + length * 0.6);
