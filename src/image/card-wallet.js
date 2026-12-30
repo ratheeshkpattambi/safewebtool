@@ -5,6 +5,7 @@
 import { Tool } from '../common/base.js';
 import { COMMON_ELEMENTS, UI, dropZone, resultArea, setStatus } from '../common/tool-ui.js';
 import { drawCode, isSquareCode, readCode } from '../common/barcode.js';
+import { makePass, walletBarcodes, walletSigner } from '../common/wallet-pass.js';
 import { convertHeic, isHeicFile } from '../common/heic.js';
 
 export const template = `
@@ -29,6 +30,8 @@ export const template = `
           <p id="viewName" class="text-2xl font-bold"></p>
           <div id="viewCode" class="flex w-full justify-center"></div>
           <p id="viewText" class="max-w-full break-all text-center text-lg"></p>
+          <button type="button" id="addToWallet" class="${UI.primary} min-h-[52px] px-8 text-lg" hidden>Add to Apple Wallet</button>
+          <p id="walletNote" role="status" class="max-w-sm text-center text-sm" hidden></p>
           <p class="text-center text-sm text-slate-600">Turn your screen brightness up if it does not scan.</p>
           <div class="flex flex-wrap justify-center gap-3">
             <button type="button" id="closeView" class="${UI.primary}">Close</button>
@@ -41,6 +44,7 @@ export const template = `
 `;
 
 const STORAGE_KEY = 'safewebtool.cards';
+const APPLE_DEVICE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
 
 class CardWalletTool extends Tool {
   constructor() {
@@ -54,7 +58,7 @@ class CardWalletTool extends Tool {
     const { processBtn, ...common } = COMMON_ELEMENTS;
     return {
       ...common,
-      ...Object.fromEntries(['cards', 'cardForm', 'codePreview', 'cardName', 'cardColor', 'cardView', 'viewName', 'viewCode', 'viewText', 'closeView', 'saveImage', 'deleteCard'].map((id) => [id, id]))
+      ...Object.fromEntries(['cards', 'cardForm', 'codePreview', 'cardName', 'cardColor', 'cardView', 'viewName', 'viewCode', 'viewText', 'closeView', 'saveImage', 'deleteCard', 'addToWallet', 'walletNote'].map((id) => [id, id]))
     };
   }
 
@@ -69,6 +73,8 @@ class CardWalletTool extends Tool {
       this.wakeLock?.release().catch(() => {});
       this.wakeLock = null;
     });
+    el.addToWallet.addEventListener('click', () => this.addToWallet());
+    this.signer = APPLE_DEVICE ? walletSigner() : Promise.resolve(null);
     this.renderCards();
     this.log('Ready. Add a photo of a barcode or QR code.', 'info');
   }
@@ -129,7 +135,10 @@ class CardWalletTool extends Tool {
     this.cards.push({ id: crypto.randomUUID(), name: cardName.value.trim() || 'Card', color: cardColor.value, ...this.code });
     cardForm.hidden = true;
     this.renderCards();
-    if (this.store()) setStatus(status, 'Saved. Tap the card at the top to show it full screen.');
+    if (this.store()) {
+      setStatus(status, 'Saved. Tap the card at the top to open it.');
+      this.show(this.cards.at(-1));
+    }
     else setStatus(status, 'This browser will not keep the card, perhaps because the window is private. Open it now and save it as a picture.', 'warning');
     this.elements.cards.scrollIntoView({ block: 'center' });
   }
@@ -159,7 +168,10 @@ class CardWalletTool extends Tool {
     el.viewName.textContent = card.name;
     el.viewText.textContent = /^[\x20-\x7e]{1,40}$/.test(card.text) ? card.text : '';
     el.viewCode.replaceChildren();
+    el.addToWallet.hidden = true;
+    el.walletNote.hidden = true;
     el.cardView.showModal();
+    this.offerWallet(card);
     try {
       const canvas = await drawCode(card, 1000);
       if (this.shown !== card) return;
@@ -170,6 +182,31 @@ class CardWalletTool extends Tool {
       el.saveImage.download = `${card.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'card'}.png`;
     } catch (error) {
       el.viewCode.textContent = error.message;
+    }
+  }
+
+  async offerWallet(card) {
+    const { addToWallet, walletNote } = this.elements;
+    if (!await this.signer || this.shown !== card) return;
+    const possible = !!walletBarcodes(card);
+    addToWallet.hidden = !possible;
+    walletNote.hidden = possible;
+    walletNote.textContent = possible ? '' : 'Apple Wallet cannot show this kind of code. Save it as a picture instead.';
+  }
+
+  async addToWallet() {
+    const { addToWallet, walletNote } = this.elements;
+    addToWallet.disabled = true;
+    walletNote.hidden = true;
+    try {
+      const pass = await makePass(this.shown, await this.signer);
+      // Opening the file, rather than downloading it, is what brings up Wallet on an iPhone.
+      window.location.assign(this.createUrl(pass, 'pass'));
+    } catch (error) {
+      walletNote.textContent = error.message;
+      walletNote.hidden = false;
+    } finally {
+      addToWallet.disabled = false;
     }
   }
 

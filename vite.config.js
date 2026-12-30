@@ -118,7 +118,7 @@ export default defineConfig({
           }
           
           // Only some tools need these. In `common` they would be downloaded by every page.
-          if (/\/common\/(heic|barcode|file-list|tool-articles|size-target|ml-loader|ml-models|range-slider|time-utils|pdf-[a-z]+)\.js/.test(id)) {
+          if (/\/common\/(heic|barcode|file-list|tool-articles|size-target|ml-loader|ml-models|range-slider|time-utils|wallet-[a-z]+|pdf-[a-z]+)\.js/.test(id)) {
             return null;
           }
 

@@ -528,16 +528,16 @@ export const tools = {
   'image/card-wallet': {
     id: 'card-wallet',
     category: 'image',
-    seoTitle: 'Membership & Loyalty Card Wallet, Free',
+    seoTitle: 'Add Gym Card to Apple Wallet, Free',
     name: 'Membership Card Wallet',
-    description: 'Keep your gym, library and loyalty cards on your phone. Turn a photo of a card into a clean barcode or QR code. Free, no app, no account, and your cards stay on your device.',
+    description: 'Add your gym, library or loyalty card to Apple Wallet from a photo of its barcode or QR code. Free, with no app and no account. Works on Android as a picture.',
     icon: '💳',
-    keywords: ['membership card wallet', 'gym card on phone', 'loyalty card wallet', 'scan barcode to phone', 'save qr code to phone', 'digital membership card', 'add gym card to phone free', 'barcode card app free'],
+    keywords: ['add gym card to apple wallet', 'add qr code to apple wallet', 'add barcode to apple wallet', 'membership card wallet', 'gym card on phone', 'loyalty card wallet', 'scan barcode to phone', 'save qr code to phone', 'digital membership card', 'add gym card to phone free', 'barcode card app free'],
     howToUse: [
       'Tap "Take or choose a photo" and use a photo or screenshot of the code',
       'Give the card a name and a colour, then save it',
-      'Tap the card to show it full screen at the gym or till',
-      'Tap "Save as picture" to keep a copy in your photos'
+      'On an iPhone, tap "Add to Apple Wallet"',
+      'On other phones, tap "Save as picture" to keep it in your photos'
     ],
     useCase: 'Leave the plastic gym, library and loyalty cards at home without paying for a card app.',
     featured: true,

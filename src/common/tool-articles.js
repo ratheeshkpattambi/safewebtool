@@ -116,9 +116,11 @@ export const TOOL_ARTICLES = {
           'A photo of a barcode is often blurry, tilted or has glare on it, and scanners struggle with that. This tool reads the code and draws it again with perfectly sharp edges and the white border scanners expect. It then reads its own drawing and compares it with your card, so you only get a card that matches exactly.',
           'It reads QR, Aztec, Data Matrix and PDF417 codes and the usual barcodes on membership and shop cards, such as Code 128, Code 39, EAN and UPC.'
         ] },
-      { heading: 'Do you have an iPhone with iOS 27?',
+      { heading: 'Adding it to Apple Wallet',
         body: [
-          'Then Apple Wallet can do this itself, for free. Open Wallet, tap +, and choose Create a Pass. That puts the card in Wallet and on your Apple Watch, which no web page can do, because Wallet passes need a signature from Apple. This tool is for older iPhones, Android phones, and anyone who wants the code as a picture.'
+          'On an iPhone, open a saved card and tap Add to Apple Wallet. It then opens from Wallet like any other card, without this website and without a connection.',
+          'Wallet shows QR, Aztec, PDF417 and Code 128 codes on any iPhone. EAN-13, UPC-A, Code 39, Codabar and ITF barcodes need iOS 27; older iPhones show the same number as Code 128, which most scanners also read. Wallet cannot show other kinds, such as Data Matrix, so save those as a picture.',
+          'Apple only accepts passes that carry a signature, so your browser builds the pass and sends us a fingerprint of it to sign. The fingerprint is a scrambled code. The name, number and photo of your card are not sent.'
         ] },
       { heading: 'At the gym door',
         body: [
@@ -126,7 +128,7 @@ export const TOOL_ARTICLES = {
         ] }
     ],
     faq: [
-      { q: 'Where are my cards kept?', a: 'Only in this browser, on this device. Clearing your browsing data removes them, and some browsers clear sites you have not opened for a while, so save a picture as a backup.' },
+      { q: 'Where are my cards kept?', a: 'In this browser, on this device, and in Apple Wallet if you add them there. Clearing your browsing data removes the ones in the browser, and some browsers clear sites you have not opened for a while, so save a picture as a backup.' },
       { q: 'My gym app shows a code that keeps changing. Will this work?', a: 'No. A changing code is made to stop copies, so use the gym’s own app.' },
       { q: 'Will every scanner accept it?', a: 'Most scanners that read phone screens will. Some older laser scanners only read printed cards.' }
     ]
