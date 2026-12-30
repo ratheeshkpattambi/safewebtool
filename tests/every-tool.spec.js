@@ -21,7 +21,10 @@ for (const [toolPath, tool] of Object.entries(tools)) {
     await expect(page.locator(READY)).toBeVisible();
     await expect(page.locator('main h1')).toHaveText(tool.name);
 
+    expect(errors).toEqual([]);
+    // Safari reports downloads cut off by leaving the page as errors.
     await page.goto('/');
+    errors.length = 0;
     await page.locator(`main a[href="${path}"]`).first().click();
     await expect(page.locator(READY)).toBeVisible();
     await expect(page.locator('main h1')).toHaveText(tool.name);

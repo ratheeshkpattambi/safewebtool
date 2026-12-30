@@ -21,7 +21,7 @@
     "test:video-fast": "playwright test tests/video-processing.spec.js tests/ffmpeg-load.spec.js --project=chromium-desktop --workers=1",
     "test:ffmpeg": "playwright test tests/ffmpeg-load.spec.js --project=chromium-desktop --workers=1",
     "test:ci": "npm run test:contract && npm run test:built && playwright test --project=chromium-desktop $(ls tests/*.spec.js | grep -v '\\.real\\.') && playwright test tests/timer.spec.js tests/pdf-tools.spec.js tests/size-and-card-tools.spec.js --project=webkit-iphone && npm run test:built:webkit",
-    "test:built:webkit": "BUILT=1 playwright test tests/every-tool.spec.js tests/everyday-tools.spec.js --project=webkit-iphone",
+    "test:built:webkit": "BUILT=1 playwright test tests/every-tool.spec.js tests/everyday-tools.spec.js tests/text-latex-pdf.spec.js --project=webkit-iphone",
     "test:live": "LIVE_URL=${LIVE_URL:-https://safewebtool.com} playwright test tests/every-tool.spec.js tests/everyday-tools.spec.js --project=webkit-iphone --project=chromium-desktop",
     "test:webkit-ios": "playwright test tests/ml-text-to-speech.real.spec.js tests/ml-text-tools.real.spec.js tests/ml-transcribe.real.spec.js --project=webkit-iphone",
     "test:built": "NODE_ENV=production vite build && npm run prerender && BUILT=1 playwright test tests/built-worker.spec.js tests/every-tool.spec.js tests/everyday-tools.spec.js tests/pdf-and-heic.spec.js tests/pdf-tools.spec.js tests/size-and-card-tools.spec.js --project=chromium-desktop",
