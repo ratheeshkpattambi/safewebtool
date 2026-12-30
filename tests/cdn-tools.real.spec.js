@@ -25,3 +25,14 @@ test('Face Detection starts its engine and gives an answer', async ({ page }) =>
   await page.click('#processBtn');
   await expect(page.locator('#logContent')).toHaveValue(/No faces detected|Detected 0/, { timeout: 90000 });
 });
+
+test('LaTeX to PDF makes a real PDF', async ({ page }) => {
+  test.setTimeout(240000);
+  await page.goto('/text/latex-pdf');
+  await expect(page.locator(READY)).toBeVisible();
+  await page.click('#processBtn');
+  const link = page.locator('#downloadContainer a[download]');
+  await expect(link).toBeVisible({ timeout: 200000 });
+  const start = await link.evaluate(async (a) => (await (await fetch(/** @type {HTMLAnchorElement} */ (a).href)).text()).slice(0, 5));
+  expect(start).toBe('%PDF-');
+});
