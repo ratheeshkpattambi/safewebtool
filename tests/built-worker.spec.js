@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 import { stripReplyWrapper } from '../src/common/ml-loader.js';
 
 /**
@@ -57,4 +58,28 @@ test('reply wrapper is stripped without touching the user\'s own text', () => {
   expect(stripReplyWrapper('The correct sentence would be: "She doesn\'t."', 'She dont.')).toBe("She doesn't.");
   expect(stripReplyWrapper('The corrected version is: ready.', 'The corrected version is: redy.')).toBe('The corrected version is: ready.');
   expect(stripReplyWrapper('He said "hi" and left.', 'He sayed "hi" and left.')).toBe('He said "hi" and left.');
+});
+
+test('transcribe asks for the whole recording at a pinned model revision', async ({ page }) => {
+  // The stub answers with the options it was given. Without chunk_length_s Whisper hears
+  // only the first 30 seconds and the rest of the recording vanishes without an error.
+  await page.addInitScript((stub) => {
+    const StubbedBlob = window.Blob;
+    window.Blob = class extends StubbedBlob {
+      constructor(parts = [], options) {
+        super(parts.map((part) => (typeof part === 'string'
+          ? part.replace(/import\((["'])https:[^"']*@xenova\/transformers@[^"']*\1\)/, `import("${stub}")`)
+          : part)), options);
+      }
+    };
+  }, `data:text/javascript,${encodeURIComponent(`
+    export const env = {};
+    export const pipeline = async (task, model, load) => async (audio, run) =>
+      ({ text: [model, load.revision, run.chunk_length_s, run.stride_length_s].join(' ') });`)}`);
+
+  await page.goto('/ml/transcribe');
+  await expect(page.locator('.tool-container[data-tool-ready="true"]')).toBeVisible();
+  await page.setInputFiles('#transcribe-file-input', fileURLToPath(new URL('./fixtures/sample.wav', import.meta.url)));
+  await page.locator('#transcribe-process-btn').click();
+  await expect(page.locator('#transcribe-result-text')).toHaveText(/^Xenova\/whisper-tiny\.en [0-9a-f]{40} 30 5$/);
 });
