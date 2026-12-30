@@ -379,6 +379,7 @@ class JsonFormatterTool extends Tool {
 
   formatJson() {
     const elements = this.elements;
+    clearTimeout(this.validationTimeout); // It would replace the result a moment later.
     const jsonText = elements.jsonInput.value.trim();
     
     if (!jsonText) {
@@ -406,6 +407,7 @@ class JsonFormatterTool extends Tool {
 
   minifyJson() {
     const elements = this.elements;
+    clearTimeout(this.validationTimeout); // It would replace the result a moment later.
     const jsonText = elements.jsonInput.value.trim();
     
     if (!jsonText) {
@@ -428,8 +430,9 @@ class JsonFormatterTool extends Tool {
     }
   }
 
-  convertJson() {
+  async convertJson() {
     const elements = this.elements;
+    clearTimeout(this.validationTimeout); // It would replace the result a moment later.
     const jsonText = elements.jsonInput.value.trim();
     
     if (!jsonText) {
@@ -457,10 +460,10 @@ class JsonFormatterTool extends Tool {
           output = this.jsonToXml(parsed, 'root', prettyPrint);
           break;
         case 'csv':
-          output = this.jsonToCsv(parsed, prettyPrint);
+          output = this.jsonToCsv(parsed);
           break;
         case 'yaml':
-          output = this.jsonToYaml(parsed, 0, prettyPrint);
+          output = (await import('js-yaml')).default.dump(parsed, prettyPrint ? {} : { flowLevel: 0 });
           break;
       }
       
@@ -553,7 +556,7 @@ class JsonFormatterTool extends Tool {
     return xmlDeclaration + (Array.isArray(obj) ? xml : xml.trim());
   }
 
-  jsonToCsv(obj, prettyPrint = true) {
+  jsonToCsv(obj) {
     if (obj === null || obj === undefined) {
       return 'Input is null or undefined';
     }
@@ -568,9 +571,9 @@ class JsonFormatterTool extends Tool {
     array.forEach(item => Object.keys(item).forEach(key => allKeys.add(key)));
     const headers = Array.from(allKeys);
     
-    // Create CSV with optional spacing for pretty print
-    const separator = prettyPrint ? ', ' : ',';
-    const lineEnding = prettyPrint ? '\n' : '\n';
+    // No space after the comma: Excel would then read the quotes as part of the value.
+    const separator = ',';
+    const lineEnding = '\n';
     
     let csv = headers.map(header => `"${String(header).replace(/"/g, '""')}"`).join(separator) + lineEnding;
     
@@ -584,103 +587,6 @@ class JsonFormatterTool extends Tool {
     });
     
     return csv.trim();
-  }
-
-  jsonToYaml(obj, indentLevel = 0, prettyPrint = true) {
-    const indent = prettyPrint ? '  ' : '';
-    const lineBreak = prettyPrint ? '\n' : ' ';
-    
-    const convertValue = (value, currentIndentLevel) => {
-      if (value === null) return 'null';
-      
-      if (typeof value === 'string') {
-        // Handle multiline strings
-        if (prettyPrint && value.includes('\n')) {
-          return '|-\n' + value.split('\n').map(line => 
-            indent.repeat(currentIndentLevel + 1) + line
-          ).join('\n');
-        }
-        // Quote strings that need quoting
-        if (value.includes(': ') || value.includes('#') || 
-            value.startsWith('- ') || value.startsWith(' ') || value.endsWith(' ') ||
-            ['true', 'false', 'null', 'yes', 'no', 'on', 'off'].includes(value.toLowerCase()) ||
-            value.match(/^\d+$|^\d*\.\d+$|^[-+]\d/)) {
-          if (value.includes("'")) {
-            return `"${value.replace(/"/g, '\\"')}"`;
-          }
-          return `'${value}'`;
-        }
-        return value;
-      }
-      
-      if (typeof value === 'boolean' || typeof value === 'number') {
-        return String(value);
-      }
-      
-      if (Array.isArray(value)) {
-        if (value.length === 0) return '[]';
-        
-        if (!prettyPrint) {
-          return '[' + value.map(item => convertValue(item, 0)).join(', ') + ']';
-        }
-        
-        let arrYaml = '';
-        value.forEach((item) => {
-          arrYaml += '\n' + indent.repeat(currentIndentLevel) + '- ';
-          
-          if (typeof item === 'object' && item !== null && !Array.isArray(item)) {
-            // For objects in arrays, put first key on same line as dash
-            const keys = Object.keys(item);
-            if (keys.length > 0) {
-              const firstKey = keys[0];
-              const firstValue = convertValue(item[firstKey], currentIndentLevel + 1);
-              arrYaml += `${firstKey}: ${firstValue}`;
-              
-              // Add remaining keys with proper indentation
-              for (let i = 1; i < keys.length; i++) {
-                const key = keys[i];
-                const val = convertValue(item[key], currentIndentLevel + 1);
-                arrYaml += '\n' + indent.repeat(currentIndentLevel + 1) + `${key}: ${val}`;
-              }
-            }
-          } else {
-            // For non-objects, just add the value
-            const itemYaml = convertValue(item, currentIndentLevel + 1);
-            arrYaml += itemYaml;
-          }
-        });
-        return arrYaml;
-      }
-      
-      if (typeof value === 'object' && value !== null) {
-        if (Object.keys(value).length === 0) return '{}';
-        
-        if (!prettyPrint) {
-          return '{' + Object.keys(value).map(key => 
-            `${key}: ${convertValue(value[key], 0)}`
-          ).join(', ') + '}';
-        }
-        
-        let objYaml = '';
-        Object.keys(value).forEach((key) => {
-          const val = convertValue(value[key], currentIndentLevel + 1);
-          
-          if (val.startsWith('\n')) {
-            // If value starts with newline (like arrays), append directly
-            objYaml += '\n' + indent.repeat(currentIndentLevel) + `${key}:${val}`;
-          } else {
-            // Otherwise add space after colon
-            objYaml += '\n' + indent.repeat(currentIndentLevel) + `${key}: ${val}`;
-          }
-        });
-        return objYaml;
-      }
-      
-      return String(value);
-    };
-    
-    const yaml = convertValue(obj, indentLevel);
-    return yaml.startsWith('\n') ? yaml.substring(1) : yaml;
   }
 }
 

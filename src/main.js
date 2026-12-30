@@ -1,6 +1,7 @@
 import { handleRoute } from './router.js';
 import { categories, getToolEntries, getToolSearchText, normalizeRoutePath } from './common/metadata.js';
 import { loadToolModule, resolveAppRoute } from './common/tool-registry.js';
+import { watchForStalePage } from './common/stale-page.js';
 import './styles/main.css';
 import './index.css';
 
@@ -344,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Add js-loaded class to body to make content visible
   document.body.classList.add('js-loaded');
 
+  watchForStalePage();
   renderNavigation();
   initRouter();
   initToolPrefetch();

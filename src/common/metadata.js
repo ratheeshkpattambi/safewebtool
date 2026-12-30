@@ -528,11 +528,11 @@ export const tools = {
   'image/card-wallet': {
     id: 'card-wallet',
     category: 'image',
-    seoTitle: 'Gym Card & Barcode on Your Phone, Free',
-    name: 'Gym & Loyalty Card Wallet',
-    description: 'Turn a photo of your gym, library or loyalty card into a clean barcode or QR code on your phone. Free, no app, no account, and your cards stay on your device.',
+    seoTitle: 'Membership & Loyalty Card Wallet, Free',
+    name: 'Membership Card Wallet',
+    description: 'Keep your gym, library and loyalty cards on your phone. Turn a photo of a card into a clean barcode or QR code. Free, no app, no account, and your cards stay on your device.',
     icon: '💳',
-    keywords: ['gym card on phone', 'loyalty card wallet', 'scan barcode to phone', 'save qr code to phone', 'digital membership card', 'add gym card to phone free', 'barcode card app free'],
+    keywords: ['membership card wallet', 'gym card on phone', 'loyalty card wallet', 'scan barcode to phone', 'save qr code to phone', 'digital membership card', 'add gym card to phone free', 'barcode card app free'],
     howToUse: [
       'Tap "Take or choose a photo" and use a photo or screenshot of the code',
       'Give the card a name and a colour, then save it',

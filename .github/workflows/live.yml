@@ -1,0 +1,43 @@
+name: Live site
+
+# Opens and uses the tools on safewebtool.com itself. The other tests run on a local copy and
+# cannot notice a bad deploy, a missing file or a CDN outage.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Wait until this version is live
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS "https://safewebtool.com/?check=$i" | grep -q "${GITHUB_SHA:0:7}"; then exit 0; fi
+            sleep 15
+          done
+          echo "Version ${GITHUB_SHA:0:7} is not live after 15 minutes"; exit 1
+      - run: npm run verify:deploy
+      - run: npm run test:live
+      - run: LIVE_URL=https://safewebtool.com npx playwright test tests/cdn-tools.real.spec.js --project=webkit-iphone --project=chromium-desktop
+        if: always()

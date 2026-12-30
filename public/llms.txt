@@ -15,7 +15,7 @@ Sitemap: https://safewebtool.com/sitemap.xml
 
 ## Tool URLs
 
-- Gym & Loyalty Card Wallet: https://safewebtool.com/image/card-wallet
+- Membership Card Wallet: https://safewebtool.com/image/card-wallet
   - Agent contract: https://safewebtool.com/image/card-wallet/agent.json
 - Compress Image to Size: https://safewebtool.com/image/compress-to-size
   - Agent contract: https://safewebtool.com/image/compress-to-size/agent.json

@@ -1,5 +1,5 @@
 /**
- * Gym & Loyalty Card Wallet — turn a photo of a barcode or QR code into a clean, bright
+ * Membership Card Wallet — turn a photo of a barcode or QR code into a clean, bright
  * card that is kept in this browser.
  */
 import { Tool } from '../common/base.js';
@@ -44,7 +44,7 @@ const STORAGE_KEY = 'safewebtool.cards';
 
 class CardWalletTool extends Tool {
   constructor() {
-    super({ id: 'card-wallet', name: 'Gym & Loyalty Card Wallet', category: 'image', needsProcessButton: false, hasOutput: true, template });
+    super({ id: 'card-wallet', name: 'Membership Card Wallet', category: 'image', needsProcessButton: false, hasOutput: true, template });
     this.cards = [];
     this.code = null;
     this.wakeLock = null;

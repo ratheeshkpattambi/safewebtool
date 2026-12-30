@@ -47,28 +47,6 @@ trade for a site with no revenue.
 
 ---
 
-## Theme 5 — The suite proves modules load, not that tools work
-
-`all.spec.js` tests **one tool per category** for rendering, plus a module-import check
-across all of them. Twelve of 43 tools have no other spec at all:
-
-`image/convert`, `image/rotate`, `image/sample-image`, `ml/face_detect`, `ml/image2text`,
-`text/base64`, `text/editor`, `text/json-formatter`, `text/remove-extra-spaces`,
-`text/url-encode`, `text/word-count`, `text/yaml`
-
-That is exactly the pattern `CLAUDE.md` bans ("DO NOT write a test that asserts only
-'an element exists'") — applied at suite level rather than test level.
-
-Ranked by risk × absence, the gaps that matter:
-
-1. **`ml/face_detect`** — zero tests, *and* the only file with a top-level static
-   cross-origin import ([face_detect.js:1](../src/ml/face_detect.js#L1)), *and*
-   an unmirrored WASM root. Highest risk in the repo.
-2. **`ml/image2text`** — zero real tests.
-3. **`text/yaml`** — parses user input through a dependency with a history of DoS advisories.
-
----
-
 ## Open content work
 
 `src/common/tool-articles.js` covers **31 of 43 tools**. The first eight went from 132 to 350-500
@@ -121,8 +99,7 @@ Ordered so that each step protects the ones after it.
 |---|---|---|---|
 | 3 | Mirror the MediaPipe WASM root | Last outside runtime code with no copy of our own | S |
 | 5 | Migrate `transcribe.js` to `ml-loader` + `whisper-base` | The big one; it deletes v2 Transformers.js | M |
-| 6 | `js-yaml` 5.x — with a `text/yaml` test written first | 4.3.3 has no open advisory, but 4.x gets fixes late | S–M |
-| 7 | Tests for `face_detect`, `image2text`, `yaml` | Highest risk × zero coverage | M |
+| 6 | `js-yaml` 5.x | 4.3.3 has no open advisory, but 4.x gets fixes late | S–M |
 
 
 ---
