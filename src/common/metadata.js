@@ -697,16 +697,17 @@ export const tools = {
     id: 'timer',
     category: 'time',
     name: 'Timer',
-    description: 'A clean browser-local countdown timer with big phone-friendly controls, 1, 2, 3, and 5 minute presets, custom time, tick sound, and iOS home screen support.',
+    seoTitle: 'Workout & Plank Timer Online Free',
+    description: 'Free workout and plank countdown timer that runs in your browser. Get-ready countdown, sets and rest, beeps for the last three seconds, and a screen that stays on.',
     icon: '⏱️',
-    keywords: ['timer', 'countdown timer', 'focus timer', 'workout timer', 'cooking timer', 'ios home screen timer', 'pwa timer'],
+    keywords: ['workout timer', 'plank timer', 'countdown timer', 'interval timer', 'timer with get ready countdown', 'timer', 'ios home screen timer'],
     howToUse: [
-      'Choose a 1, 2, 3, or 5 minute preset, or set a custom duration',
-      'Tap Start to begin the countdown and Pause to stop temporarily',
-      'Turn on Tick sound if you want an audible second-by-second cue',
-      'On iOS Safari, use Share then Add to Home Screen for standalone mode'
+      'Spin the wheel or tap a quick duration from 30 seconds to 5 minutes',
+      'Choose how long you need to get into position, and add sets and rest if you want them',
+      'Tap Start. It counts you in, then beeps for the last three seconds of each set',
+      'On iPhone, use Share then Add to Home Screen to open it like an app'
     ],
-    useCase: 'Use as a lightweight browser-local timer for focus sessions, cooking, workouts, breaks, or reminders without installing a native app.',
+    useCase: 'Time planks, stretches, circuits, cooking, or focus sessions without installing an app.',
     featured: true,
     related: ['time/meeting-planner', 'time/business-days', 'time/date-difference']
   },

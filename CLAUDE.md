@@ -365,8 +365,8 @@ npm run verify:full                                # before PR / cross-cutting c
 ```
 
 GitHub Actions (`.github/workflows/test.yml`) runs `npm run test:ci` on every PR and on `main`:
-contract, production-bundle tests and the desktop Chromium suite. It does not run the
-`*.real.spec.js` model downloads, WebKit, or `verify:deploy`; those are still manual.
+contract, production-bundle tests, the desktop Chromium suite, and the timer on iPhone WebKit.
+It does not run the `*.real.spec.js` model downloads, the ML tools on WebKit, or `verify:deploy`; those are still manual.
 
 ### When to run which test
 

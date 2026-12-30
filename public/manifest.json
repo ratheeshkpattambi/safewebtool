@@ -1,14 +1,14 @@
 {
   "name": "Safe Web Timer",
   "short_name": "Timer",
-  "description": "A clean browser-local timer with mobile presets, custom time, tick sound, and home screen support.",
+  "description": "A workout and plank countdown timer with a get-ready count-in, sets, rest, and a screen that stays on.",
   "id": "/time/timer",
   "scope": "/",
   "start_url": "/time/timer",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "categories": ["utilities", "productivity"],
   "prefer_related_applications": false,
   "icons": [
