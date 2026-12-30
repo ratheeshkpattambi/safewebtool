@@ -7,6 +7,10 @@ dist/
 
 # SSL certificates
 *.pem
+*.cer
+*.p12
+*.p8
+*.certSigningRequest
 
 # Environment variables
 .env

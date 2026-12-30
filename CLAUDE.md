@@ -25,6 +25,8 @@ That's it. Do not edit the router or registry — tools are discovered automatic
 ## Cardinal Rules
 
 1. **Never send user files/content to any server.** CDN-hosted WASM/ML models are OK; POSTing user data is not.
+   The one server function, `/api/wallet`, signs Apple Wallet passes and receives only SHA-1
+   fingerprints. Never send it a card's name, number or picture.
 2. **No new tracking.** The existing page-view Google Analytics in `src/main.js` stays; never add analytics inside tool modules.
 3. **Never edit `tool-registry.js` or `router.js` to add a tool.**
 4. **Reuse `src/common/*`.** No copy-paste, no heavy libraries. Page furniture comes from
@@ -151,6 +153,9 @@ live in [documentation/self-hosted-ml-models.md](documentation/self-hosted-ml-mo
   class releases them when the visitor leaves; a bare `URL.createObjectURL` leaks.
 - **A new module in `src/common/` that only some tools need must be added to the lazy list in
   `vite.config.js`**, or every page downloads it.
+- **Apple Wallet**: `wallet-pass.js` builds the pass, `netlify/functions/wallet.mjs` signs it.
+  The key is the Netlify variable `APPLE_PASS_KEY`; the public certificates are in
+  `netlify/wallet-certificates.json`. They expire: `scripts/wallet-certificate.sh` renews them.
 - **Redaction always rebuilds every page as a picture.** Never copy "untouched" pages across:
   PDF pages share resources, form fields and links, and can carry the removed content along.
 - **A deploy removes the old code files.** A page opened earlier then fails to load a tool;
