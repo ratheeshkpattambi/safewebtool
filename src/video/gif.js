@@ -7,6 +7,7 @@
  */
 import { Tool } from '../common/base.js';
 import { formatFileSize } from '../common/utils.js';
+import { attachRangeSlider } from '../common/range-slider.js';
 import { loadFFmpeg, writeInputFile, readOutputFile, executeFFmpeg, getExtension } from './ffmpeg-utils.js';
 
 const inputClasses = 'px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-base bg-white dark:bg-gray-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-gray-500 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-1 focus:ring-blue-500 dark:focus:ring-blue-400 transition-colors';
@@ -42,10 +43,10 @@ export const template = `
         </div>
         <div id="trimTrack" class="relative h-9 rounded-lg bg-slate-200 dark:bg-gray-700 cursor-pointer select-none" style="touch-action: none;">
           <div id="trimRange" class="absolute top-0 bottom-0 bg-blue-500/30 pointer-events-none"></div>
-          <div id="trimStartHandle" class="absolute top-0 bottom-0 w-5 -ml-2.5 flex items-center justify-center cursor-ew-resize" style="touch-action: none;">
+          <div id="trimStartHandle" data-range-handle class="absolute top-0 bottom-0 w-5 -ml-2.5 flex items-center justify-center cursor-ew-resize" style="touch-action: none;">
             <div class="w-1.5 h-full rounded-full bg-blue-600 dark:bg-blue-500"></div>
           </div>
-          <div id="trimEndHandle" class="absolute top-0 bottom-0 w-5 -ml-2.5 flex items-center justify-center cursor-ew-resize" style="touch-action: none;">
+          <div id="trimEndHandle" data-range-handle class="absolute top-0 bottom-0 w-5 -ml-2.5 flex items-center justify-center cursor-ew-resize" style="touch-action: none;">
             <div class="w-1.5 h-full rounded-full bg-blue-600 dark:bg-blue-500"></div>
           </div>
         </div>
@@ -258,38 +259,12 @@ class VideoGifTool extends Tool {
   }
 
   initTrimBar() {
-    const track = this.elements.trimTrack;
-    let active = null;
-
-    const timeAt = (clientX) => {
-      const rect = track.getBoundingClientRect();
-      const frac = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-      return frac * this.videoDuration;
-    };
-
-    const onPointerDown = (which) => (e) => {
-      if (!this.videoDuration) return;
-      active = which;
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    this.elements.trimStartHandle.addEventListener('pointerdown', onPointerDown('start'));
-    this.elements.trimEndHandle.addEventListener('pointerdown', onPointerDown('end'));
-
-    // Clicking/dragging on the track grabs the nearest handle
-    track.addEventListener('pointerdown', (e) => {
-      if (!this.videoDuration) return;
-      const t = timeAt(e.clientX);
-      active = Math.abs(t - this.trimStart) <= Math.abs(t - this.trimEnd) ? 'start' : 'end';
-      this.applyDrag(active, t);
-      e.preventDefault();
+    attachRangeSlider(this.elements.trimTrack, {
+      getRange: () => (this.videoDuration
+        ? { start: this.trimStart / this.videoDuration, end: this.trimEnd / this.videoDuration }
+        : null),
+      onDrag: (which, fraction) => this.applyDrag(which, fraction * this.videoDuration)
     });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!active) return;
-      this.applyDrag(active, timeAt(e.clientX));
-    });
-    window.addEventListener('pointerup', () => { active = null; });
   }
 
   applyDrag(which, time) {

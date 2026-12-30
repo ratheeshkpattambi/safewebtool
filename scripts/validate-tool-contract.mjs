@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { categories, tools } from '../src/common/metadata.js';
+import { MODELS } from '../src/common/ml-models.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = path.join(rootDir, 'src');
@@ -150,6 +151,34 @@ for (const entry of readdirSync(srcDir, { recursive: true })) {
   const source = readFileSync(path.join(srcDir, String(entry)), 'utf8');
   for (const [, name] of source.matchAll(/^[ \t]*\$\{(\w+)\.toString\(\)\}/gm)) {
     reportError(`src/${entry} injects ${name}.toString() without a name; write "const ${name} = \${${name}.toString()};".`);
+  }
+}
+
+// Outside code must be locked to an exact version. A floating one can break production with
+// no deploy on our side, which has already taken tools down here.
+for (const [key, { revision }] of Object.entries(MODELS)) {
+  if (!/^[0-9a-f]{40}$/.test(revision || '')) {
+    reportError(`Model "${key}" must pin revision to a 40-character commit SHA, not "${revision}".`);
+  }
+}
+for (const entry of readdirSync(srcDir, { recursive: true })) {
+  if (!String(entry).endsWith('.js')) continue;
+  const file = String(entry).split(path.sep).join('/');
+  const source = readFileSync(path.join(srcDir, String(entry)), 'utf8');
+
+  // A ${...} package or version is allowed; its literal value is checked just below.
+  for (const [url, spec] of source.matchAll(/https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com|esm\.sh)\/((?:@[\w.-]+\/)?[^/'"`\s]+)/g)) {
+    if (!spec.includes('${') && !/@\d+\.\d+\.\d+/.test(spec)) {
+      reportError(`src/${file} loads ${url} without an exact x.y.z version.`);
+    }
+  }
+  for (const [, name, value] of source.matchAll(/const (\w*_VERSION)\s*=\s*['"`]([^'"`]+)/g)) {
+    if (!/^\d+\.\d+\.\d+/.test(value)) {
+      reportError(`src/${file} sets ${name} to "${value}", which is not an exact x.y.z version.`);
+    }
+  }
+  if (file !== 'common/ml-models.js' && /['"`](?:Xenova|onnx-community|HuggingFaceTB)\//.test(source)) {
+    reportError(`src/${file} hardcodes a Hugging Face model id; add it to src/common/ml-models.js.`);
   }
 }
 

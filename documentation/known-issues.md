@@ -4,15 +4,6 @@ Open defects and planned architectural work, with the reasoning behind each. Eve
 cites a file and line and was verified against the tree, not recalled. **Delete entries
 as they are fixed** — this is a live list, not a record of what we once thought.
 
-## The one-sentence version
-
-This codebase has learned the same lesson three times — *a floating identity breaks
-production without a deploy* — and written it down three times, but enforced it in
-exactly one place. The highest-leverage work is not new abstraction; it is turning the
-rules in `CLAUDE.md` into checks that fail the build.
-
----
-
 ## What's working well (do not regress)
 
 - **Single source of truth, where it exists, works.** `metadata.js` owns tool metadata;
@@ -28,47 +19,13 @@ rules in `CLAUDE.md` into checks that fail the build.
 
 ---
 
-## Theme 1 — The invariant is documented but only partly enforced
-
-`CLAUDE.md` says: never hardcode a repo id or model URL outside `ml-models.js`; every
-revision must be a commit SHA. Reality:
-
-| Dependency | Pinned? | Mirrored? | Where |
-|---|---|---|---|
-| Transformers.js | ✅ `3.6.3` | n/a (CDN) | [ml-loader.js:31](../src/common/ml-loader.js#L31) |
-| kokoro-js | ✅ `1.2.1` | n/a (CDN) | [ml-loader.js:38](../src/common/ml-loader.js#L38) |
-| Kokoro / SmolLM2 / whisper weights | ✅ SHAs | ✅ | [ml-models.js](../src/common/ml-models.js) |
-| MediaPipe tasks-vision | ✅ `0.10.1` | ❌ WASM root on jsdelivr | [face_detect.js:1,122](../src/ml/face_detect.js#L1) |
-| **tesseract.js** | ❌ **floating `@4`** | ❌ | [image2text.js:264](../src/ml/image2text.js#L264) |
-| **whisper models in transcribe** | ❌ **implicit `main`** | ❌ bypasses the mirror | [transcribe.js:14-18](../src/ml/transcribe.js#L14) |
-
-`tesseract.js@4` is the exact shape of the bug that already took down three tools —
-`ml-loader.js:23` documents that a floating `@3` range "is also how this broke without a
-deploy" — reproduced verbatim in another file. And `transcribe.js` resolves five
-`Xenova/whisper-*` repos at their default revision (`main`) with **no fetch shim**
-(verified: its inline worker contains no `toMirrorUrl`, `MODEL_HOST` or `revision`), so
-the whisper weights we already paid to mirror are never used.
-
-**Fix — make it structural, not documentary.** Add to `scripts/validate-tool-contract.mjs`:
-
-1. Fail if any file under `src/` outside `common/ml-models.js` and `common/ml-loader.js`
-   contains a `huggingface.co` or `cdn.jsdelivr.net` URL.
-2. Fail if any CDN URL in those two files lacks a full `x.y.z` version.
-3. Fail if any `MODELS[*].revision` is `main` or is not 40 hex chars.
-
-This is ~30 lines, runs in the existing sub-5-second contract check, and permanently
-retires a class of outage. **Do this first** — it also prevents the rest of this document
-from decaying.
-
----
-
 ## Theme 2 — There are two ML stacks, and the second one is the unpatched one
 
 `transcribe.js` (545 lines) carries its own blob worker on
 `@xenova/transformers@2.17.1` — the deprecated v2 package — with its own message
 protocol (`status:` vs `type:`), its own progress mapping, and none of the hardening
-that `ml-loader.js` has accumulated: no fetch shim, no revision pinning, no mirror, no
-timeout, no shared model cache.
+that `ml-loader.js` has accumulated: no fetch shim, no mirror, no timeout, no shared
+model cache. (Its five model revisions are pinned in `ml-models.js`.)
 
 The real cost is not the duplicated lines. It is that **the WebKit dynamic-import fix
 had to be authored twice, by hand, with the same 15-line comment pasted into both
@@ -79,10 +36,10 @@ cost the same, or — more likely — will land in one file and silently not the
 **Fix:** migrate `transcribe.js` to `runInference('automatic-speech-recognition', ...)`
 against `whisper-base` from the registry. This deletes ~120 lines of worker code, drops
 Transformers.js v2 entirely (halving CDN weight for anyone who uses transcribe *and* any
-text tool), and inherits pinning + mirroring for free.
+text tool), and inherits mirroring for free.
 
 **On the open dropdown question:** the migration itself answers it. The five options are
-five unpinned, unmirrored repos — the liability this whole effort exists to remove.
+five unmirrored repos — the liability this whole effort exists to remove.
 Ship `whisper-base` (multilingual, already mirrored) as the single default, and only add
 a second option if usage data justifies another ~90 MB in R2. Do not mirror all five;
 ~400 MB of egress-free storage to preserve a dropdown nobody asked for is the wrong
@@ -171,7 +128,7 @@ Ranked by risk × absence, the gaps that matter:
 1. **`ml/face_detect`** — zero tests, *and* the only file with a top-level static
    cross-origin import ([face_detect.js:1](../src/ml/face_detect.js#L1)), *and*
    an unmirrored WASM root. Highest risk in the repo.
-2. **`ml/image2text`** — zero real tests and the floating `tesseract.js@4` pin.
+2. **`ml/image2text`** — zero real tests.
 3. **`text/yaml`** — parses user input through a dependency with a history of DoS advisories.
 
 ---
@@ -234,17 +191,16 @@ Ordered so that each step protects the ones after it.
 
 | # | Change | Why this position | Effort |
 |---|---|---|---|
-| 1 | Contract rules: no CDN/HF URLs outside the registry; no floating versions; no `main` revisions | Makes every later fix permanent instead of re-litigable | S |
 | 2 | Fix the three `ml-loader` recovery defects (3a–3c) | Smallest diff, largest reliability gain, no design decisions needed | S |
-| 3 | Pin `tesseract.js`; mirror the MediaPipe WASM root | Step 1 will already be failing on these | S |
+| 3 | Mirror the MediaPipe WASM root | Last outside runtime code with no copy of our own | S |
 | 4 | Revoke object URLs in `Tool.destroy()` | Base-class change — do it before more tools are written against the helpers | S |
-| 5 | Migrate `transcribe.js` to `ml-loader` + `whisper-base` | The big one; steps 1–2 make it safe, and it deletes v2 Transformers.js | M |
+| 5 | Migrate `transcribe.js` to `ml-loader` + `whisper-base` | The big one; step 2 makes it safe, and it deletes v2 Transformers.js | M |
 | 6 | `js-yaml` 5.x — with a `text/yaml` test written first | 4.3.3 has no open advisory, but 4.x gets fixes late | S–M |
 | 7 | Tests for `face_detect`, `image2text`, `yaml` | Highest risk × zero coverage | M |
 | 8 | Split `metadata.js` into runtime index + lazy SEO map | Structural, no incident pressure, do it deliberately | M |
 | 9 | Drop `@ffmpeg/core-mt`; move `@ffmpeg/core` to devDeps | Pure cleanup | XS |
 
-Steps 1–4 and 9 are a single afternoon and remove most of the outstanding *silent
+Steps 2–4 and 9 are a single afternoon and remove most of the outstanding *silent
 failure* surface. Steps 5–8 are the real architectural work.
 
 ---

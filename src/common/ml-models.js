@@ -49,7 +49,7 @@ export const USING_MIRROR = MODEL_HOST !== HF_HOST;
  * filenames listed; changing one without the other silently 404s at load time.
  */
 export const MODELS = {
-  /** Speech-to-text for ml/transcribe. */
+  /** Speech-to-text, mirrored for ml/transcribe's planned move to the shared ML worker. */
   'whisper-base': {
     repo: 'onnx-community/whisper-base',
     revision: '1846881b6b3a3024392c1eea3ad983695bc23925',
@@ -161,6 +161,47 @@ export const MODELS = {
       'merges.txt',
       'onnx/model_q4.onnx',
     ],
+  },
+
+  /**
+   * Speech-to-text choices in ml/transcribe. Not mirrored: they load from Hugging Face at
+   * the pinned revision through the tool's own Transformers.js v2 worker, which picks the
+   * quantised files itself (so no dtype or file list here).
+   */
+  'xenova-whisper-tiny.en': {
+    repo: 'Xenova/whisper-tiny.en',
+    revision: '79fb389fc764e7c395bd330e9531d9d32ada7049',
+    task: 'automatic-speech-recognition',
+    mirrored: false,
+    files: [],
+  },
+  'xenova-whisper-base.en': {
+    repo: 'Xenova/whisper-base.en',
+    revision: '95bf40a508535962c6483ead40270b2e32267508',
+    task: 'automatic-speech-recognition',
+    mirrored: false,
+    files: [],
+  },
+  'xenova-whisper-small.en': {
+    repo: 'Xenova/whisper-small.en',
+    revision: 'fa16a75f5d91e83ecb6a2ccb690f14d91ef00ca4',
+    task: 'automatic-speech-recognition',
+    mirrored: false,
+    files: [],
+  },
+  'xenova-whisper-tiny': {
+    repo: 'Xenova/whisper-tiny',
+    revision: '5332fcc35e32a33b86612b9a57a89be7906102b1',
+    task: 'automatic-speech-recognition',
+    mirrored: false,
+    files: [],
+  },
+  'xenova-whisper-base': {
+    repo: 'Xenova/whisper-base',
+    revision: '64da57285918e20ea79ea5c88eed7197933abaa8',
+    task: 'automatic-speech-recognition',
+    mirrored: false,
+    files: [],
   },
 };
 

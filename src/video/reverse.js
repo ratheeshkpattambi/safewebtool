@@ -3,6 +3,7 @@
  */
 import { Tool } from '../common/base.js';
 import { formatFileSize, formatTime } from '../common/utils.js';
+import { attachRangeSlider } from '../common/range-slider.js';
 import {
   loadFFmpeg,
   writeInputFile,
@@ -38,6 +39,12 @@ export const template = `
         z-index: 2;
         transform: translateX(-50%); /* Center the handle on its position */
       }
+      /* Finger-sized touch area around the 16px dot */
+      .slider-handle::before {
+        content: '';
+        position: absolute;
+        inset: -14px;
+      }
       .slider-handle:active {
         cursor: grabbing;
       }
@@ -72,9 +79,9 @@ export const template = `
       <div class="my-4 flex flex-col gap-4">
         <div class="slider-container w-full py-4">
           <div id="reverse-slider" class="reverse-slider relative w-full h-2 bg-gray-300 dark:bg-gray-700 rounded cursor-pointer">
-            <div class="slider-handle start-handle absolute -top-1 w-4 h-4 bg-blue-600 dark:bg-blue-500 rounded-full cursor-grab active:cursor-grabbing z-20 -translate-x-1/2"></div>
+            <div data-range-handle class="slider-handle start-handle absolute -top-1 w-4 h-4 bg-blue-600 dark:bg-blue-500 rounded-full cursor-grab active:cursor-grabbing z-20 -translate-x-1/2"></div>
             <div class="slider-range absolute top-0 h-full bg-blue-600 dark:bg-blue-500 rounded z-10"></div>
-            <div class="slider-handle end-handle absolute -top-1 w-4 h-4 bg-blue-600 dark:bg-blue-500 rounded-full cursor-grab active:cursor-grabbing z-20 -translate-x-1/2"></div>
+            <div data-range-handle class="slider-handle end-handle absolute -top-1 w-4 h-4 bg-blue-600 dark:bg-blue-500 rounded-full cursor-grab active:cursor-grabbing z-20 -translate-x-1/2"></div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-4">
@@ -133,8 +140,6 @@ class VideoReverseTool extends Tool {
     this.videoDuration = 0;
     this.startTime = 0;
     this.endTime = 0;
-    this.isDragging = false;
-    this.activeDragHandle = null;
   }
 
   getElementsMap() {
@@ -162,12 +167,16 @@ class VideoReverseTool extends Tool {
     if (this.elements.processBtn) this.elements.processBtn.disabled = true;
     if (this.elements.removeAudio) this.elements.removeAudio.disabled = true;
 
+    this.initSlider();
+
     this.initFileUpload({
       acceptTypes: 'video/*',
       onFileSelected: (file) => {
         // Get video duration when metadata is loaded
         if (this.elements.inputVideo) {
           const applyMetadata = () => {
+            // Browser recordings (WebM) report Infinity until the real length is known.
+            if (!Number.isFinite(this.elements.inputVideo.duration)) return;
             this.videoDuration = this.elements.inputVideo.duration;
             
             // Enable inputs
@@ -182,11 +191,11 @@ class VideoReverseTool extends Tool {
             this.elements.startTime.value = formatTime(this.startTime);
             this.elements.endTime.value = formatTime(this.endTime);
             
-            // Initialize the slider
-            this.initSlider();
+            this.updateSliderHandles();
           };
 
           this.elements.inputVideo.onloadedmetadata = applyMetadata;
+          this.elements.inputVideo.ondurationchange = applyMetadata;
           if (this.elements.inputVideo.readyState >= 1 && Number.isFinite(this.elements.inputVideo.duration)) {
             applyMetadata();
           }
@@ -228,96 +237,25 @@ class VideoReverseTool extends Tool {
   initSlider() {
     const slider = this.elements.reverseSlider;
     if (!slider) return;
-    
-    // Get slider handles
-    const startHandle = slider.querySelector('.start-handle');
-    const endHandle = slider.querySelector('.end-handle');
-    const sliderRange = slider.querySelector('.slider-range');
-    
-    if (!startHandle || !endHandle || !sliderRange) return;
-    
-    // Set initial positions
-    this.updateSliderHandles();
-    
-    // Add event listeners for dragging
-    startHandle.addEventListener('mousedown', (e) => {
-      this.startDrag(e, 'start');
-    });
-    
-    endHandle.addEventListener('mousedown', (e) => {
-      this.startDrag(e, 'end');
-    });
-    
-    document.addEventListener('mousemove', (e) => {
-      if (this.isDragging) {
-        this.dragHandle(e);
-      }
-    });
-    
-    document.addEventListener('mouseup', () => {
-      this.stopDrag();
-    });
-    
-    // Add click event on slider to set position
-    slider.addEventListener('click', (e) => {
-      if (e.target === slider || e.target === sliderRange) {
-        this.handleSliderClick(e);
+
+    attachRangeSlider(slider, {
+      getRange: () => (this.videoDuration
+        ? { start: this.startTime / this.videoDuration, end: this.endTime / this.videoDuration }
+        : null),
+      onDrag: (which, fraction) => {
+        const time = fraction * this.videoDuration;
+        if (which === 'start') {
+          this.startTime = Math.max(0, Math.min(time, this.endTime - 0.1));
+          this.elements.startTime.value = formatTime(this.startTime);
+        } else {
+          this.endTime = Math.min(this.videoDuration, Math.max(time, this.startTime + 0.1));
+          this.elements.endTime.value = formatTime(this.endTime);
+        }
+        this.updateSliderHandles();
       }
     });
   }
-  
-  startDrag(e, handle) {
-    e.preventDefault();
-    this.isDragging = true;
-    this.activeDragHandle = handle;
-  }
-  
-  dragHandle(e) {
-    if (!this.isDragging || !this.elements.reverseSlider) return;
-    
-    const slider = this.elements.reverseSlider;
-    const rect = slider.getBoundingClientRect();
-    const position = (e.clientX - rect.left) / rect.width;
-    const clampedPosition = Math.max(0, Math.min(1, position));
-    const timePosition = clampedPosition * this.videoDuration;
-    
-    if (this.activeDragHandle === 'start') {
-      this.startTime = Math.min(timePosition, this.endTime - 0.1);
-      this.elements.startTime.value = formatTime(this.startTime);
-    } else {
-      this.endTime = Math.max(timePosition, this.startTime + 0.1);
-      this.elements.endTime.value = formatTime(this.endTime);
-    }
-    
-    this.updateSliderHandles();
-  }
-  
-  stopDrag() {
-    this.isDragging = false;
-    this.activeDragHandle = null;
-  }
-  
-  handleSliderClick(e) {
-    const slider = this.elements.reverseSlider;
-    const rect = slider.getBoundingClientRect();
-    const position = (e.clientX - rect.left) / rect.width;
-    const timePosition = position * this.videoDuration;
-    
-    // Determine which handle to move (closest)
-    const startDistance = Math.abs(timePosition - this.startTime);
-    const endDistance = Math.abs(timePosition - this.endTime);
-    
-    if (startDistance < endDistance) {
-      this.startTime = timePosition;
-      this.elements.startTime.value = formatTime(this.startTime);
-    } else {
-      this.endTime = timePosition;
-      this.elements.endTime.value = formatTime(this.endTime);
-    }
-    
-    this.updateSliderHandles();
-  }
-  
+
   updateSliderHandles() {
     const slider = this.elements.reverseSlider;
     if (!slider) return;

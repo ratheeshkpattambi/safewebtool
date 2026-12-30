@@ -2,6 +2,7 @@
  * Speech-to-Text transcription using Whisper
  */
 import { Tool } from '../common/base.js';
+import { getModel } from '../common/ml-models.js';
 
 export const template = `
     <div class="tool-container">
@@ -11,11 +12,11 @@ export const template = `
         <div>
           <label for="transcribe-model-select" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Model</label>
           <select id="transcribe-model-select" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="Xenova/whisper-tiny.en" selected>Whisper Tiny (English)</option>
-            <option value="Xenova/whisper-base.en">Whisper Base (English)</option>
-            <option value="Xenova/whisper-small.en">Whisper Small (English)</option>
-            <option value="Xenova/whisper-tiny">Whisper Tiny (Multilingual)</option>
-            <option value="Xenova/whisper-base">Whisper Base (Multilingual)</option>
+            <option value="xenova-whisper-tiny.en" selected>Whisper Tiny (English)</option>
+            <option value="xenova-whisper-base.en">Whisper Base (English)</option>
+            <option value="xenova-whisper-small.en">Whisper Small (English)</option>
+            <option value="xenova-whisper-tiny">Whisper Tiny (Multilingual)</option>
+            <option value="xenova-whisper-base">Whisper Base (Multilingual)</option>
           </select>
         </div>
         <div id="transcribe-task-container">
@@ -318,12 +319,12 @@ class TranscribeTool extends Tool {
             const audioData = await this.resampleAndPrepareAudio(audioBuffer);
             
             const { modelSelect, taskTranscribe, languageInput, timestamps } = this.elements;
-            const model = modelSelect.value;
+            const { repo: model, revision } = getModel(modelSelect.value);
             const task = taskTranscribe.checked ? 'transcribe' : 'translate';
             const language = languageInput.value || null;
             const returnTimestamps = timestamps.checked;
 
-            this._startWorker({ audioData, model, task, language, returnTimestamps });
+            this._startWorker({ audioData, model, revision, task, language, returnTimestamps });
 
         } catch (error) {
             this.addLog(`Error processing audio: ${error.message}`, 'error');
@@ -359,10 +360,11 @@ class TranscribeTool extends Tool {
                     const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1');
                     env.allowLocalModels = false;
 
-                    const { audioData, model, task, language, returnTimestamps } = event.data;
+                    const { audioData, model, revision, task, language, returnTimestamps } = event.data;
                     self.postMessage({ status: 'log', message: 'Worker received task.' });
 
                     const transcriber = await pipeline('automatic-speech-recognition', model, {
+                        revision,
                         progress_callback: (progress) => self.postMessage({ status: 'progress', data: progress })
                     });
 
@@ -371,7 +373,11 @@ class TranscribeTool extends Tool {
                     const output = await transcriber(audioData, { 
                         language, 
                         task,
-                        return_timestamps: returnTimestamps 
+                        return_timestamps: returnTimestamps,
+                        // Whisper only hears 30 seconds at a time. Without these two options
+                        // everything after the first 30 seconds is silently dropped.
+                        chunk_length_s: 30,
+                        stride_length_s: 5
                     });
 
                     self.postMessage({ status: 'log', message: 'Transcription finished.' });
@@ -470,8 +476,9 @@ class TranscribeTool extends Tool {
         if (result.chunks && result.chunks.length) {
             const formattedText = result.chunks.map(chunk => {
                 const start = chunk.timestamp[0].toFixed(2);
-                const end = chunk.timestamp[1].toFixed(2);
-                return `[${start}s -> ${end}s] ${chunk.text}`;
+                // Whisper leaves the end open when the audio stops mid-sentence.
+                const end = chunk.timestamp[1] == null ? 'end' : `${chunk.timestamp[1].toFixed(2)}s`;
+                return `[${start}s -> ${end}] ${chunk.text}`;
             }).join('\n');
             resultText.textContent = formattedText;
         } else {

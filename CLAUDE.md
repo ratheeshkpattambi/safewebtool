@@ -102,6 +102,10 @@ live in [documentation/self-hosted-ml-models.md](documentation/self-hosted-ml-mo
   a script — import from it.
 - **Every model revision must be a commit SHA, never `main`.** A repo owner
   re-quantising upstream otherwise breaks production with no deploy on our side.
+- **Every CDN import must name an exact `x.y.z` version.** `test:contract` rejects floating
+  versions, non-SHA model revisions, and model ids hardcoded outside `ml-models.js`.
+- **Whisper hears 30 seconds at a time.** Always pass `chunk_length_s` and `stride_length_s`,
+  or the rest of the recording is dropped with no error.
 - `npm run sync:models` mirrors files to R2. It needs write credentials from `.env`
   (gitignored) — never in CI, never client-side.
 - `kokoro-js` hardcodes its voice URLs to huggingface.co and ignores `env.remoteHost`.
@@ -337,6 +341,7 @@ src/
     base.js            ← Tool base class (logs, progress, process button, upload, data-tool-ready)
     fileUpload.js      ← shared drag/drop (delegated events — survives innerHTML re-renders); `onFilesSelected` for several files
     file-list.js       ← ordered file list with move/remove buttons
+    range-slider.js    ← two-handle range slider dragging (mouse, touch, pen)
     heic.js            ← HEIC detection + lazy libheif decoder
     utils.js           ← addLog, updateProgress, formatFileSize
     footer-manager.js  ← per-tool footers
@@ -358,6 +363,10 @@ npm run test:built                                 # ML worker on the PRODUCTION
 npm run test:webkit-ios                            # ML real-inference tools on real WebKit (iPhone) — add after ml-loader.js changes
 npm run verify:full                                # before PR / cross-cutting changes (runs test:webkit-ios too)
 ```
+
+GitHub Actions (`.github/workflows/test.yml`) runs `npm run test:ci` on every PR and on `main`:
+contract, production-bundle tests and the desktop Chromium suite. It does not run the
+`*.real.spec.js` model downloads, WebKit, or `verify:deploy`; those are still manual.
 
 ### When to run which test
 

@@ -45,4 +45,33 @@ test.describe('Audio/Video Transcription — real inference', () => {
     // The default sample is JFK's "ask not what your country can do for you" excerpt.
     expect(text).toMatch(/country|ask|fellow/);
   });
+
+  test('hears speech that starts after the first 30 seconds', async ({ page }) => {
+    await page.goto('/ml/transcribe');
+    await expect(page.locator('.tool-container[data-tool-ready="true"]')).toBeVisible();
+
+    // 35 seconds of silence, then the 11-second sample, as a 16 kHz mono WAV.
+    await page.evaluate(async () => {
+      const input = /** @type {HTMLInputElement} */ (document.getElementById('transcribe-file-input'));
+      const url = /** @type {HTMLInputElement} */ (document.getElementById('transcribe-url-input')).value;
+      const encoded = await (await fetch(url)).arrayBuffer();
+      const speech = (await new OfflineAudioContext(1, 16000, 16000).decodeAudioData(encoded)).getChannelData(0);
+      const lead = 35 * 16000;
+      const pcm = new Int16Array(lead + speech.length);
+      speech.forEach((v, i) => { pcm[lead + i] = Math.max(-1, Math.min(1, v)) * 32767; });
+      const header = new DataView(new ArrayBuffer(44));
+      const ascii = (at, text) => [...text].forEach((c, i) => header.setUint8(at + i, c.charCodeAt(0)));
+      ascii(0, 'RIFF'); header.setUint32(4, 36 + pcm.byteLength, true); ascii(8, 'WAVEfmt ');
+      header.setUint32(16, 16, true); header.setUint16(20, 1, true); header.setUint16(22, 1, true);
+      header.setUint32(24, 16000, true); header.setUint32(28, 32000, true);
+      header.setUint16(32, 2, true); header.setUint16(34, 16, true);
+      ascii(36, 'data'); header.setUint32(40, pcm.byteLength, true);
+      const files = new DataTransfer();
+      files.items.add(new File([header.buffer, pcm.buffer], 'late-speech.wav', { type: 'audio/wav' }));
+      input.files = files.files;
+      input.dispatchEvent(new Event('change'));
+    });
+    await page.locator('#transcribe-process-btn').click();
+    await expect(page.locator('#transcribe-result-text')).toContainText(/your country/i, { timeout: 280000 });
+  });
 });
