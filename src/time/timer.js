@@ -117,6 +117,8 @@ export const template = `
     .timer-app[data-state="paused"] #timerDisplay { opacity: .5; }
     /* Readable from the floor, and with the sound off. */
     .timer-app[data-state="done"] { background: #0a3d1a; }
+    .timer-app[data-state="done"] :is(#timerPhase, #timerSet, #timerStatus) { color: #fff; }
+    .timer-app[data-state="done"] #timerProgress { stroke: #fff; }
     @media (prefers-reduced-motion: no-preference) {
       .timer-app[data-state="done"] { animation: timer-done .5s ease-in-out 6 alternate; }
       @keyframes timer-done { from { background: #0a3d1a; } to { background: #1f9d43; } }
