@@ -17,15 +17,17 @@ test.beforeEach(async ({ page }) => {
     // A stand-in audio context whose clock follows the faked Date.
     class FakeAudioContext {
       state = 'suspended';
+      latest = { level: 0 };
       destination = {};
       get currentTime() { return Date.now() / 1000; }
       resume() { this.state = 'running'; return Promise.resolve(); }
       close() { this.state = 'closed'; return Promise.resolve(); }
       createGain() {
-        return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect: (/** @type {any} */ x) => x };
+        return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime: (/** @type {number} */ v) => { this.latest.level = Math.max(this.latest.level, v); } }, connect: (/** @type {any} */ x) => x };
       }
       createOscillator() {
-        const tone = { at: 0, hz: 0, stopped: false };
+        const tone = { at: 0, hz: 0, level: 0, stopped: false };
+        this.latest = tone;
         return {
           frequency: { set value(/** @type {number} */ hz) { tone.hz = hz; } },
           connect: (/** @type {any} */ x) => x,
@@ -189,20 +191,47 @@ test('says so when it finished while the phone was locked, without a burst of ol
   expect((await log(page)).tones.length - before).toBeLessThanOrEqual(1);
 });
 
-test('plays over music unless sound in silent mode is switched on', async ({ page }) => {
+test('ticks every second, loudly, without changing any setting', async ({ page }) => {
+  // Anyone who tried an earlier version gets it too, whatever that version stored.
+  await page.evaluate(() => {
+    localStorage.setItem('safewebtool.timer.tickEnabled', 'false');
+    localStorage.setItem('safewebtool.timer.settings', JSON.stringify({ version: 2, tick: false, silent: false }));
+  });
+  await page.reload();
+  await expect(page.locator('#tickToggle')).toBeChecked();
+  await expect(page.locator('#silentToggle')).toBeChecked();
+  await page.click(start);
+  await page.clock.runFor(12000);
+
+  const ticks = (await log(page)).tones.filter((/** @type {any} */ t) => t.hz === 1100);
+  expect(ticks.length).toBeGreaterThanOrEqual(9);
+  ticks.slice(1).forEach((/** @type {any} */ t, /** @type {number} */ i) => expect(t.at - ticks[i].at).toBeCloseTo(1, 1));
+  // 0.12 was inaudible on a real iPhone.
+  for (const tick of ticks) expect(tick.level).toBeGreaterThanOrEqual(0.5);
+});
+
+test('sounds in silent mode by default, or over music when that is switched off', async ({ page }) => {
   const session = () => page.evaluate(() => /** @type {any} */ (navigator).audioSession.type);
   await choose(page);
+  // Setting up must not stop anyone's music; only Start may.
+  await page.locator('#timerSetup strong').click();
+  expect(await session()).toBe('auto');
+
   await page.click(start);
   await page.clock.runFor(3000);
-  expect(await session()).toBe('ambient');
-  // An <audio> element pauses Music and Spotify on iPhone, whatever the session says.
-  expect((await log(page)).mediaPlays).toBe(0);
+  expect(await session()).toBe('playback');
+  const isIphone = await page.evaluate(() => /iPhone/.test(navigator.userAgent));
+  // The silent <audio> loop is what gets past the switch when audioSession is missing.
+  expect((await log(page)).mediaPlays > 0).toBe(isIphone);
 
   await page.click(start);
   await page.click('#endBtn');
-  await page.locator('#silentToggle').check();
+  await page.locator('#silentToggle').uncheck();
+  const before = (await log(page)).mediaPlays;
   await page.click(start);
-  expect(await session()).toBe('playback');
+  await page.clock.runFor(3000);
+  expect(await session()).toBe('ambient');
+  expect((await log(page)).mediaPlays).toBe(before);
 });
 
 test('wheels set the time and settings are remembered', async ({ page }) => {

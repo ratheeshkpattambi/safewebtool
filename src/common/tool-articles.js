@@ -31,7 +31,7 @@ export const TOOL_ARTICLES = {
         ] },
       { heading: 'Sound and music on iPhone',
         body: [
-          'Beeps play over your music rather than stopping it. The price is that they follow the silent switch, like other web page sounds. If your phone lives in silent mode, turn on Sound in silent mode; iPhone may then pause your music, because a web page cannot have both.',
+          'Every second ticks, and the ticks and beeps are set to sound even when the phone is in silent mode. iPhone treats that as media playback, so it may pause your music. To keep the music going, turn off Sound in silent mode: the beeps then play over it, but follow the silent switch. A web page cannot have both.',
           'The screen is kept on while the timer runs. If you do lock the phone, the timer still shows the right time when you come back, but no web page can beep while iPhone is locked. For that you need an installed app.'
         ] }
     ],

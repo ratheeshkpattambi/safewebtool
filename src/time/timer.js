@@ -5,10 +5,9 @@ const SESSION_KEY = 'safewebtool.timer.session';
 const DISMISS_KEY = 'safewebtool.timer.iosInstallBannerDismissed';
 const FAVORITES_KEY = 'safewebtool.timer.favorites';
 /** Raise when a default changes, so people who never picked a value get the new one. */
-const SETTINGS_VERSION = 2;
+const SETTINGS_VERSION = 3;
 const MAX_FAVORITES = 8;
 const EXTRA_SECONDS = 10;
-const OLD_TICK_KEY = 'safewebtool.timer.tickEnabled';
 
 const MAX_MINUTES = 99;
 const WHEEL_ROW = 40;
@@ -195,7 +194,7 @@ export const template = `
             <input id="halfToggle" type="checkbox" class="timer-switch"></label>
           <label class="timer-row"><span>Tick every second</span>
             <input id="tickToggle" type="checkbox" class="timer-switch"></label>
-          <label class="timer-row" id="silentRow"><span style="padding-top: 8px">Sound in silent mode<small>May pause your music. Off: beeps play over it.</small></span>
+          <label class="timer-row" id="silentRow"><span style="padding-top: 8px">Sound in silent mode<small>Turn off to keep your music playing.</small></span>
             <input id="silentToggle" type="checkbox" class="timer-switch"></label>
         </div>
 
@@ -252,10 +251,13 @@ function store(key, value) {
   }
 }
 
+function isIos() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 function isIosSafari() {
   const ua = window.navigator.userAgent;
-  const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  return isIos && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  return isIos() && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
 }
 
 function isStandaloneMode() {
@@ -297,7 +299,27 @@ function cueAt(phases, second, { tick, half }) {
   if (second === phase.start && phase.type === 'rest') return 'rest';
   if (left <= 3) return 'countdown';
   if (half && phase.half && second === phase.start + phase.half) return 'half';
-  return tick && phase.type === 'work' ? 'tick' : null;
+  return tick ? 'tick' : null;
+}
+
+/** One second of silence as a WAV file. */
+function silentWav() {
+  const samples = 8000;
+  const view = new DataView(new ArrayBuffer(44 + samples * 2));
+  const ascii = (at, text) => [...text].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  ascii(0, 'RIFF');
+  view.setUint32(4, 36 + samples * 2, true);
+  ascii(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, samples, true);
+  view.setUint32(28, samples * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  ascii(36, 'data');
+  view.setUint32(40, samples * 2, true);
+  return new Blob([view.buffer], { type: 'audio/wav' });
 }
 
 /** Loud adds overtones, which carry over music better than volume alone. */
@@ -309,7 +331,7 @@ const SOUNDS = {
 
 /** [frequency Hz, start s, length s, volume] */
 const CUES = {
-  tick: [[1100, 0, 0.03, 0.12]],
+  tick: [[1100, 0, 0.06, 0.6]],
   countdown: [[740, 0, 0.12, 0.6]],
   go: [[1175, 0, 0.45, 0.7]],
   rest: [[587, 0, 0.18, 0.6], [440, 0.2, 0.3, 0.6]],
@@ -388,6 +410,8 @@ class TimerTool extends Tool {
     document.removeEventListener('keydown', this._onKey);
     document.documentElement.classList.remove('timer-locked');
     this.undressBrowser?.();
+    this.stopSilentLoop();
+    if (this.silentLoop) URL.revokeObjectURL(this.silentLoop.src);
     this.audioContext?.close().catch(() => {});
     this.audioContext = null;
     if ('audioSession' in navigator) navigator.audioSession.type = 'auto';
@@ -413,6 +437,8 @@ class TimerTool extends Tool {
     if (saved.version !== SETTINGS_VERSION) {
       delete saved.seconds;
       delete saved.ready;
+      delete saved.tick;
+      delete saved.silent;
     }
     const pick = (value, min, max, fallback) => (Number.isInteger(value) && value >= min && value <= max ? value : fallback);
     return {
@@ -424,8 +450,8 @@ class TimerTool extends Tool {
       direction: saved.direction === 'up' ? 'up' : 'down',
       sound: saved.sound === 'off' || SOUNDS[saved.sound] ? saved.sound : 'clear',
       half: saved.half !== false,
-      tick: saved.tick ?? readStored(OLD_TICK_KEY) !== false,
-      silent: saved.silent === true
+      tick: saved.tick !== false,
+      silent: saved.silent !== false
     };
   }
 
@@ -455,7 +481,7 @@ class TimerTool extends Tool {
     el.halfToggle.addEventListener('change', () => this.changeSettings({ half: el.halfToggle.checked }));
     el.tickToggle.checked = this.settings.tick;
     el.tickToggle.addEventListener('change', () => this.changeSettings({ tick: el.tickToggle.checked }));
-    el.silentRow.hidden = !('audioSession' in navigator);
+    el.silentRow.hidden = !('audioSession' in navigator) && !isIos();
     el.silentToggle.checked = this.settings.silent;
     el.silentToggle.addEventListener('change', () => this.changeSettings({ silent: el.silentToggle.checked }));
 
@@ -594,7 +620,8 @@ class TimerTool extends Tool {
 
   start() {
     if (this.settings.seconds < 1) return;
-    this.wakeUp();
+    this.keepAwake();
+    this.unlockAudio();
     this.phases = buildPhases(this.settings);
     this.startedAt = Date.now();
     this.pausedElapsed = null;
@@ -610,7 +637,8 @@ class TimerTool extends Tool {
   }
 
   resume() {
-    this.wakeUp();
+    this.keepAwake();
+    this.unlockAudio();
     this.startedAt = Date.now() - this.pausedElapsed;
     this.nextCueSecond = Math.ceil(this.pausedElapsed / 1000);
     this.pausedElapsed = null;
@@ -661,6 +689,7 @@ class TimerTool extends Tool {
     this.saveSession();
     this.renderState();
     if (state === 'running') this.tick();
+    else this.stopSilentLoop(state === 'done' ? 2500 : 0);
     this.keepAwake();
   }
 
@@ -787,8 +816,8 @@ class TimerTool extends Tool {
   wakeUp() {
     if (this.destroyed) return;
     this.keepAwake();
-    if (this.state === 'idle' && !this.audioContext && !this.settings.seconds) return;
-    this.unlockAudio();
+    // Not while choosing a time: that touch must not stop anyone's music.
+    if (this.state === 'running') this.unlockAudio();
   }
 
   unlockAudio() {
@@ -802,6 +831,31 @@ class TimerTool extends Tool {
     this.audioContext ??= new AudioContextClass();
     // Also covers iOS's "interrupted" state after a phone call.
     if (this.audioContext.state !== 'running') this.audioContext.resume().catch(() => {});
+    if (this.settings.silent) this.startSilentLoop();
+  }
+
+  /**
+   * While an <audio> element plays, iOS treats the page like a music app and the silent
+   * switch no longer mutes the beeps. This covers browsers without navigator.audioSession,
+   * and is why this mode can pause other music.
+   */
+  startSilentLoop() {
+    if (!isIos()) return;
+    if (!this.silentLoop) {
+      this.silentLoop = new Audio(URL.createObjectURL(silentWav()));
+      this.silentLoop.loop = true;
+      this.silentLoop.setAttribute('playsinline', '');
+      this.silentLoop.disableRemotePlayback = true;
+    }
+    window.clearTimeout(this.silentLoopTimeoutId);
+    if (this.silentLoop.paused) this.silentLoop.play().catch(() => {});
+  }
+
+  /** @param {number} delayMs - Leaves time for a sound that is still playing */
+  stopSilentLoop(delayMs = 0) {
+    window.clearTimeout(this.silentLoopTimeoutId);
+    if (delayMs) this.silentLoopTimeoutId = window.setTimeout(() => this.silentLoop?.pause(), delayMs);
+    else this.silentLoop?.pause();
   }
 
   /** A call or Siri interrupts the sound; ask for it back every second, without a tap. */
@@ -819,6 +873,7 @@ class TimerTool extends Tool {
       this.silence();
       this.play('countdown', 0.05);
       this.play('go', 0.6);
+      this.stopSilentLoop(2000);
     }).catch(() => {});
   }
 
