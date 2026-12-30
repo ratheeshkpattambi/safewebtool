@@ -5,15 +5,20 @@ const SESSION_KEY = 'safewebtool.timer.session';
 const DISMISS_KEY = 'safewebtool.timer.iosInstallBannerDismissed';
 const FAVORITES_KEY = 'safewebtool.timer.favorites';
 /** Raise when a default changes, so people who never picked a value get the new one. */
-const SETTINGS_VERSION = 3;
+const SETTINGS_VERSION = 4;
 const MAX_FAVORITES = 8;
 const EXTRA_SECONDS = 10;
 
 const MAX_MINUTES = 99;
 const WHEEL_ROW = 40;
 const LOOP_MS = 100;
-/** Cues are handed to the audio clock this far ahead, so a busy page cannot delay a beep. */
-const CUE_LOOKAHEAD_MS = 300;
+const SAMPLE_RATE = 16000;
+/** Longer workouts are rendered in pieces, to keep a piece under 10 MB. */
+const TRACK_MS = 5 * 60 * 1000;
+/** Silence before the first sound, so a slow speaker cannot swallow it. */
+const LEAD_IN_MS = 150;
+/** Room for the finish chime after the last second. */
+const TAIL_MS = 1500;
 /** Outside a workout the screen is only held awake for a while, not forever. */
 const IDLE_AWAKE_MS = 5 * 60 * 1000;
 const FINISHED_SESSION_TTL_MS = 10 * 60 * 1000;
@@ -302,26 +307,6 @@ function cueAt(phases, second, { tick, half }) {
   return tick ? 'tick' : null;
 }
 
-/** One second of silence as a WAV file. */
-function silentWav() {
-  const samples = 8000;
-  const view = new DataView(new ArrayBuffer(44 + samples * 2));
-  const ascii = (at, text) => [...text].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
-  ascii(0, 'RIFF');
-  view.setUint32(4, 36 + samples * 2, true);
-  ascii(8, 'WAVEfmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, samples, true);
-  view.setUint32(28, samples * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  ascii(36, 'data');
-  view.setUint32(40, samples * 2, true);
-  return new Blob([view.buffer], { type: 'audio/wav' });
-}
-
 /** Loud adds overtones, which carry over music better than volume alone. */
 const SOUNDS = {
   clear: { wave: 'sine', pitch: 1, gain: 1 },
@@ -331,13 +316,50 @@ const SOUNDS = {
 
 /** [frequency Hz, start s, length s, volume] */
 const CUES = {
-  tick: [[1100, 0, 0.06, 0.6]],
+  tick: [[1100, 0, 0.07, 0.7]],
   countdown: [[740, 0, 0.12, 0.6]],
   go: [[1175, 0, 0.45, 0.7]],
   rest: [[587, 0, 0.18, 0.6], [440, 0.2, 0.3, 0.6]],
   half: [[880, 0, 0.09, 0.45], [880, 0.15, 0.09, 0.45]],
   finish: [[880, 0, 0.18, 0.7], [1109, 0.22, 0.18, 0.7], [1319, 0.44, 0.6, 0.75]],
 };
+
+/** Turns [[second, cue], ...] into a WAV file; seconds are counted from the file's start. */
+function renderWav(cues, seconds, sound) {
+  const samples = Math.ceil(seconds * SAMPLE_RATE);
+  const buffer = new ArrayBuffer(44 + samples * 2);
+  const view = new DataView(buffer);
+  const ascii = (at, text) => [...text].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  ascii(0, 'RIFF');
+  view.setUint32(4, 36 + samples * 2, true);
+  ascii(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, SAMPLE_RATE, true);
+  view.setUint32(28, SAMPLE_RATE * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  ascii(36, 'data');
+  view.setUint32(40, samples * 2, true);
+
+  const pcm = new Int16Array(buffer, 44);
+  for (const [at, cue] of cues) {
+    for (const [frequency, offset, length, level] of CUES[cue]) {
+      const first = Math.round((at + offset) * SAMPLE_RATE);
+      const count = Math.round(length * SAMPLE_RATE);
+      const fade = Math.min(count / 4, SAMPLE_RATE * 0.01);
+      const step = (2 * Math.PI * frequency * sound.pitch) / SAMPLE_RATE;
+      const peak = Math.min(1, level * sound.gain) * 32767;
+      for (let i = 0; i < count && first + i < samples; i += 1) {
+        const wave = Math.sin(step * i);
+        const envelope = Math.min(1, i / fade, (count - i) / fade);
+        pcm[first + i] = (sound.wave === 'square' ? Math.sign(wave) : wave) * envelope * peak;
+      }
+    }
+  }
+  return new Blob([buffer], { type: 'audio/wav' });
+}
 
 class TimerTool extends Tool {
   constructor() {
@@ -358,9 +380,11 @@ class TimerTool extends Tool {
     this.pausedElapsed = null;
     this.state = 'idle';
     this.loopId = null;
-    this.nextCueSecond = 0;
-    this.audioContext = null;
-    this.scheduledSounds = new Set();
+    /** Where in the workout, in ms, the current sound track begins. */
+    this.trackFrom = 0;
+    this.trackEnd = 0;
+    this.soundOkAt = 0;
+    this.soundTriedAt = 0;
     this.wakeLock = null;
     this.wakeLockPending = false;
     this.awakeTimeoutId = null;
@@ -410,10 +434,9 @@ class TimerTool extends Tool {
     document.removeEventListener('keydown', this._onKey);
     document.documentElement.classList.remove('timer-locked');
     this.undressBrowser?.();
-    this.stopSilentLoop();
-    if (this.silentLoop) URL.revokeObjectURL(this.silentLoop.src);
-    this.audioContext?.close().catch(() => {});
-    this.audioContext = null;
+    if (this.track) URL.revokeObjectURL(this.track.src);
+    this.track = null;
+    this.setMediaControls(false);
     if ('audioSession' in navigator) navigator.audioSession.type = 'auto';
   }
 
@@ -439,6 +462,7 @@ class TimerTool extends Tool {
       delete saved.ready;
       delete saved.tick;
       delete saved.silent;
+      delete saved.sound;
     }
     const pick = (value, min, max, fallback) => (Number.isInteger(value) && value >= min && value <= max ? value : fallback);
     return {
@@ -481,7 +505,8 @@ class TimerTool extends Tool {
     el.halfToggle.addEventListener('change', () => this.changeSettings({ half: el.halfToggle.checked }));
     el.tickToggle.checked = this.settings.tick;
     el.tickToggle.addEventListener('change', () => this.changeSettings({ tick: el.tickToggle.checked }));
-    el.silentRow.hidden = !('audioSession' in navigator) && !isIos();
+    // Without this the browser always sounds in silent mode, and there is nothing to choose.
+    el.silentRow.hidden = !('audioSession' in navigator);
     el.silentToggle.checked = this.settings.silent;
     el.silentToggle.addEventListener('change', () => this.changeSettings({ silent: el.silentToggle.checked }));
 
@@ -508,7 +533,8 @@ class TimerTool extends Tool {
     el.endBtn.addEventListener('click', () => this.end());
     // iOS only grants sound and the wake lock inside a tap, and can take both away (a call,
     // Low Power Mode, a reload). Any later touch quietly gets them back.
-    el.timerApp.addEventListener('pointerup', () => this.wakeUp());
+    // touchend and click are the events iOS accepts as permission to play sound.
+    ['touchend', 'click'].forEach((type) => el.timerApp.addEventListener(type, () => this.wakeUp()));
   }
 
   isCurrent(favorite) {
@@ -620,12 +646,11 @@ class TimerTool extends Tool {
 
   start() {
     if (this.settings.seconds < 1) return;
-    this.keepAwake();
-    this.unlockAudio();
     this.phases = buildPhases(this.settings);
-    this.startedAt = Date.now();
+    this.startedAt = Date.now() + LEAD_IN_MS;
     this.pausedElapsed = null;
-    this.nextCueSecond = 0;
+    this.soundOkAt = Date.now();
+    this.playTrack();
     this.enter('running');
     this.log('Timer started', 'info');
   }
@@ -637,11 +662,10 @@ class TimerTool extends Tool {
   }
 
   resume() {
-    this.keepAwake();
-    this.unlockAudio();
     this.startedAt = Date.now() - this.pausedElapsed;
-    this.nextCueSecond = Math.ceil(this.pausedElapsed / 1000);
     this.pausedElapsed = null;
+    this.soundOkAt = Date.now();
+    this.playTrack();
     this.enter('running');
   }
 
@@ -649,10 +673,9 @@ class TimerTool extends Tool {
     return this.phases.find((p) => this.elapsedMs < p.end * 1000) || this.phases.at(-1);
   }
 
-  /** Beeps already handed to the audio clock belong to the old schedule. */
+  /** The track that is playing belongs to the old plan. */
   reschedule() {
-    this.silence();
-    this.nextCueSecond = Math.ceil(this.elapsedMs / 1000);
+    this.playTrack();
     this.saveSession();
     this.tick();
   }
@@ -672,6 +695,8 @@ class TimerTool extends Tool {
   }
 
   finish() {
+    // Reached while the phone was locked: do not play a stale piece of the workout now.
+    if (this.elapsedMs - this.phases.at(-1).end * 1000 > TAIL_MS) this.silence();
     this.enter('done');
     if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 400]);
     this.log('Timer finished', 'success');
@@ -689,7 +714,6 @@ class TimerTool extends Tool {
     this.saveSession();
     this.renderState();
     if (state === 'running') this.tick();
-    else this.stopSilentLoop(state === 'done' ? 2500 : 0);
     this.keepAwake();
   }
 
@@ -699,10 +723,12 @@ class TimerTool extends Tool {
   }
 
   tick() {
-    this.recoverAudio();
-    this.scheduleCues();
+    if (this.elapsedMs >= this.phases.at(-1).end * 1000) {
+      this.finish();
+      return;
+    }
+    this.checkSound();
     this.renderFace();
-    if (this.elapsedMs >= this.phases.at(-1).end * 1000) this.finish();
   }
 
   saveSession() {
@@ -720,7 +746,6 @@ class TimerTool extends Tool {
       store(SESSION_KEY, null);
       return;
     }
-    this.nextCueSecond = Math.ceil(this.elapsedMs / 1000);
     this.enter(this.pausedElapsed !== null ? 'paused' : 'running');
   }
 
@@ -798,7 +823,7 @@ class TimerTool extends Tool {
   /** Tell people about a problem while they can still do something about it. */
   renderHint() {
     let hint = '';
-    if (this.settings.sound !== 'off' && this.audioContext?.state !== 'running') hint = 'Tap anywhere to turn the sound on';
+    if (this.settings.sound !== 'off' && Date.now() - this.soundOkAt > 1500) hint = 'Tap anywhere to turn the sound on';
     else if (!('wakeLock' in navigator)) hint = 'This browser can’t keep the screen on. Raise Auto-Lock in your phone’s settings.';
     else if (this.wakeLock) hint = 'Screen stays on';
     else if (!this.wakeLockPending) hint = 'The screen may turn off. Tap anywhere to keep it on.';
@@ -812,111 +837,126 @@ class TimerTool extends Tool {
 
   // ---- Sound ----
 
+  /*
+   * All ticks and beeps are rendered into one sound file that plays from Start to finish,
+   * like a song. iOS keeps a playing <audio> element going past the silent switch and
+   * through a busy page. The Web Audio API, used before, could look fine and be silent:
+   * it obeys the switch and can stay stuck after a pause, a call or a change of setting.
+   */
+
   /** Call straight from a tap, before anything asynchronous. */
   wakeUp() {
     if (this.destroyed) return;
     this.keepAwake();
-    // Not while choosing a time: that touch must not stop anyone's music.
-    if (this.state === 'running') this.unlockAudio();
+    if (this.state === 'running' && this.settings.sound !== 'off' && !this.soundIsOk()) this.playTrack();
   }
 
-  unlockAudio() {
-    // Set before the context starts. "ambient" plays over Music or Spotify but obeys the
-    // silent switch; "playback" ignores the switch but stops other audio. iOS offers no both.
-    if ('audioSession' in navigator) {
-      navigator.audioSession.type = this.settings.silent ? 'playback' : 'ambient';
+  getTrack() {
+    if (this.track) return this.track;
+    const track = new Audio();
+    track.preload = 'auto';
+    track.setAttribute('playsinline', '');
+    track.addEventListener('playing', () => this.alignToTrack());
+    track.addEventListener('ended', () => {
+      if (this.state === 'running') this.playTrack(this.trackEnd);
+    });
+    // Some browsers refuse blob: media; the same sound inlined always works.
+    track.addEventListener('error', () => {
+      if (!this.trackBlob || track.src.startsWith('data:')) return;
+      const reader = new FileReader();
+      reader.onload = () => this.loadTrack(String(reader.result));
+      reader.readAsDataURL(this.trackBlob);
+    });
+    this.track = track;
+    return track;
+  }
+
+  loadTrack(src) {
+    const track = this.getTrack();
+    const old = track.src;
+    track.src = src;
+    if (old.startsWith('blob:')) URL.revokeObjectURL(old);
+    track.muted = false;
+    track.volume = 1;
+    // Refused outside a tap: checkSound() keeps trying and the screen asks for one.
+    track.play()?.catch(() => {});
+  }
+
+  /** (Re)start the sound from this moment. Always a fresh file, so there is never a seek. */
+  playTrack(from = this.elapsedMs) {
+    this.soundTriedAt = Date.now();
+    const sound = SOUNDS[this.settings.sound];
+    if (!sound) return;
+    if ('audioSession' in navigator) navigator.audioSession.type = this.settings.silent ? 'auto' : 'ambient';
+
+    const finish = this.phases.at(-1).end * 1000;
+    const whole = finish + TAIL_MS;
+    // A cut falls just before a full second, where no sound is playing.
+    const cutAt = Math.floor((from + TRACK_MS) / 1000) * 1000 - 50;
+    const end = whole <= cutAt + 2000 ? whole : cutAt;
+    const cues = [];
+    for (let second = Math.max(0, Math.ceil(from / 1000)); second * 1000 < end && second * 1000 <= finish; second += 1) {
+      const cue = cueAt(this.phases, second, this.settings);
+      if (cue) cues.push([second - from / 1000, cue]);
     }
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    this.audioContext ??= new AudioContextClass();
-    // Also covers iOS's "interrupted" state after a phone call.
-    if (this.audioContext.state !== 'running') this.audioContext.resume().catch(() => {});
-    if (this.settings.silent) this.startSilentLoop();
+    this.trackFrom = from;
+    this.trackEnd = end;
+    this.aligned = false;
+    this.trackBlob = renderWav(cues, (end - from) / 1000, sound);
+    this.loadTrack(URL.createObjectURL(this.trackBlob));
+    this.setMediaControls(true);
   }
 
-  /**
-   * While an <audio> element plays, iOS treats the page like a music app and the silent
-   * switch no longer mutes the beeps. This covers browsers without navigator.audioSession,
-   * and is why this mode can pause other music.
-   */
-  startSilentLoop() {
-    if (!isIos()) return;
-    if (!this.silentLoop) {
-      this.silentLoop = new Audio(URL.createObjectURL(silentWav()));
-      this.silentLoop.loop = true;
-      this.silentLoop.setAttribute('playsinline', '');
-      this.silentLoop.disableRemotePlayback = true;
+  get trackPositionMs() {
+    return this.trackFrom + this.track.currentTime * 1000;
+  }
+
+  /** Speakers take a moment to start; move the clock so digits and ticks agree. */
+  alignToTrack() {
+    if (this.aligned || this.state !== 'running') return;
+    this.aligned = true;
+    const lag = this.elapsedMs - this.trackPositionMs;
+    if (Math.abs(lag) > 1500) return;
+    this.startedAt += lag;
+    this.saveSession();
+  }
+
+  soundIsOk() {
+    const { track } = this;
+    return Boolean(track) && !track.paused && !track.ended && Math.abs(this.elapsedMs - this.trackPositionMs) < 400;
+  }
+
+  /** Ten times a second: is sound really coming out, at the right place? If not, restart it. */
+  checkSound() {
+    if (this.settings.sound === 'off') return;
+    const now = Date.now();
+    if (this.soundIsOk()) this.soundOkAt = now;
+    else if (now - this.soundTriedAt > 2000) this.playTrack();
+  }
+
+  /** Lock-screen and headphone buttons pause the timer itself, not just its sound. */
+  setMediaControls(on) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.metadata = on ? new MediaMetadata({ title: 'Timer', artist: 'SafeWebTool' }) : null;
+      navigator.mediaSession.setActionHandler('pause', on ? () => this.state === 'running' && this.pause() : null);
+      navigator.mediaSession.setActionHandler('play', on ? () => this.state === 'paused' && this.resume() : null);
+    } catch {
+      // Older browsers know mediaSession but not these actions.
     }
-    window.clearTimeout(this.silentLoopTimeoutId);
-    if (this.silentLoop.paused) this.silentLoop.play().catch(() => {});
-  }
-
-  /** @param {number} delayMs - Leaves time for a sound that is still playing */
-  stopSilentLoop(delayMs = 0) {
-    window.clearTimeout(this.silentLoopTimeoutId);
-    if (delayMs) this.silentLoopTimeoutId = window.setTimeout(() => this.silentLoop?.pause(), delayMs);
-    else this.silentLoop?.pause();
-  }
-
-  /** A call or Siri interrupts the sound; ask for it back every second, without a tap. */
-  recoverAudio() {
-    const context = this.audioContext;
-    if (!context || context.state === 'running' || Date.now() - (this.lastRecovery || 0) < 1000) return;
-    this.lastRecovery = Date.now();
-    context.resume().catch(() => {});
   }
 
   previewSound() {
-    this.unlockAudio();
-    this.audioContext?.resume().then(() => {
-      if (this.destroyed || this.state !== 'idle') return;
-      this.silence();
-      this.play('countdown', 0.05);
-      this.play('go', 0.6);
-      this.stopSilentLoop(2000);
-    }).catch(() => {});
-  }
-
-  scheduleCues() {
-    const elapsed = this.elapsedMs;
-    const last = this.phases.at(-1).end;
-    while (this.nextCueSecond <= last && this.nextCueSecond * 1000 <= elapsed + CUE_LOOKAHEAD_MS) {
-      const inMs = this.nextCueSecond * 1000 - elapsed;
-      const cue = this.settings.sound === 'off' ? null : cueAt(this.phases, this.nextCueSecond, this.settings);
-      // The first cue may wait for the audio to wake up; anything older was missed while locked.
-      if (cue && this.audioContext?.state !== 'running' && inMs > -200) return;
-      if (cue && inMs > -400) this.play(cue, Math.max(0, inMs) / 1000);
-      this.nextCueSecond += 1;
-    }
-  }
-
-  play(cue, delay) {
-    const context = this.audioContext;
-    if (context?.state !== 'running') return;
     const sound = SOUNDS[this.settings.sound];
+    this.silence();
     if (!sound) return;
-    for (const [frequency, offset, length, level] of CUES[cue]) {
-      const volume = level * sound.gain;
-      const at = context.currentTime + delay + offset;
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = sound.wave;
-      oscillator.frequency.value = frequency * sound.pitch;
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(volume, at + 0.008);
-      gain.gain.setValueAtTime(volume, at + length * 0.6);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-      oscillator.connect(gain).connect(context.destination);
-      oscillator.start(at);
-      oscillator.stop(at + length + 0.02);
-      this.scheduledSounds.add(oscillator);
-      oscillator.onended = () => this.scheduledSounds.delete(oscillator);
-    }
+    if ('audioSession' in navigator) navigator.audioSession.type = this.settings.silent ? 'auto' : 'ambient';
+    this.trackBlob = renderWav([[0.15, 'tick'], [0.6, 'countdown'], [1.1, 'go']], 1.8, sound);
+    this.loadTrack(URL.createObjectURL(this.trackBlob));
   }
 
   silence() {
-    for (const oscillator of this.scheduledSounds) oscillator.stop();
-    this.scheduledSounds.clear();
+    this.track?.pause();
   }
 
   // ---- Screen ----
