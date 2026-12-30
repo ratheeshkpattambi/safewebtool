@@ -46,6 +46,9 @@ export async function renderPage(page, scale, canvas = document.createElement('c
   const viewport = page.getViewport({ scale: scale * shrink });
   canvas.width = Math.max(1, Math.round(viewport.width));
   canvas.height = Math.max(1, Math.round(viewport.height));
+  // PDF.js would ask for an opaque canvas, on which some systems draw letters with coloured
+  // edges meant for screens. Asking first for a normal one keeps saved pages clean.
+  canvas.getContext('2d');
   await page.render({ canvas, viewport, background: '#ffffff' }).promise;
   return canvas;
 }
