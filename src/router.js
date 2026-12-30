@@ -6,6 +6,7 @@ import {
 } from './common/metadata.js';
 import { footerManager } from './common/footer-manager.js';
 import { createFFmpegLoadingElement, renderCategoryPage, renderHomePage, renderToolPageShell } from './common/page-renderers.js';
+import { loadProblemMessage, reloadForNewVersion } from './common/stale-page.js';
 import { serveSitemap } from './common/sitemap.js';
 import { loadToolModule, resolveAppRoute } from './common/tool-registry.js';
 
@@ -139,12 +140,8 @@ async function initializeToolRoute(route, main, tokenAtStart) {
       moduleImport = await loadToolModule(route.categoryId, route.toolId);
     } catch (error) {
       console.error(`Failed to load tool module ${route.toolPath}:`, error);
-      if (tokenAtStart !== navigationToken) return;
-      main.innerHTML = getErrorTemplate(
-        'Error Loading Tool',
-        'The requested tool could not be loaded.',
-        error.message
-      );
+      if (tokenAtStart !== navigationToken || reloadForNewVersion()) return;
+      main.innerHTML = getErrorTemplate('This tool did not load', loadProblemMessage());
       return;
     }
 

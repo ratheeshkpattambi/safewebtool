@@ -166,6 +166,11 @@ for (const entry of readdirSync(srcDir, { recursive: true })) {
   const file = String(entry).split(path.sep).join('/');
   const source = readFileSync(path.join(srcDir, String(entry)), 'utf8');
 
+  // A failing CDN must break one action, not the page.
+  if (/^import\b[^;]*https?:\/\//m.test(source)) {
+    reportError(`src/${file} has a top-level import from another site; use import() where it is needed.`);
+  }
+
   // A ${...} package or version is allowed; its literal value is checked just below.
   for (const [url, spec] of source.matchAll(/https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com|esm\.sh)\/((?:@[\w.-]+\/)?[^/'"`\s]+)/g)) {
     if (!spec.includes('${') && !/@\d+\.\d+\.\d+/.test(spec)) {

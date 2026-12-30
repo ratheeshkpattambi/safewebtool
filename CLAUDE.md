@@ -153,6 +153,9 @@ live in [documentation/self-hosted-ml-models.md](documentation/self-hosted-ml-mo
   `vite.config.js`**, or every page downloads it.
 - **Redaction always rebuilds every page as a picture.** Never copy "untouched" pages across:
   PDF pages share resources, form fields and links, and can carry the removed content along.
+- **A deploy removes the old code files.** A page opened earlier then fails to load a tool;
+  `src/common/stale-page.js` reloads it once. Never cache `/assets/*` as `immutable`: Netlify
+  sends the same header on a 404, so one unlucky request would break a tool for a year.
 - **Large libraries (PDF.js, pdf-lib, ZXing, libheif) are imported inside functions.**
 
 ## DO NOT
@@ -167,6 +170,7 @@ live in [documentation/self-hosted-ml-models.md](documentation/self-hosted-ml-mo
 - DO NOT leave `FILL IN` placeholders or empty strings in metadata.
 - DO NOT use `libopus` for WebM audio in FFmpeg args — use `libvorbis` (libopus crashes ffmpeg.wasm).
 - DO NOT switch FFmpeg back to the multi-threaded core (`@ffmpeg/core-mt`) — it deadlocks mid-encode.
+- DO NOT catch errors inside a test and carry on; the test can then never fail.
 - DO NOT write a test that asserts only "an element exists" for a tool whose UI renders placeholder rows before processing; assert on real output, or the test passes while the tool is broken.
 - DO NOT commit changes to shared files (`base.js`, `metadata.js`, `page-renderers.js`, `tool-registry.js`) without running `npm run test:contract` first.
 
@@ -352,6 +356,7 @@ src/
     base.js            ← Tool base class (logs, progress, process button, upload, data-tool-ready)
     fileUpload.js      ← shared drag/drop (delegated events — survives innerHTML re-renders); `onFilesSelected` for several files
     tool-ui.js         ← drop zone, process button, result area, status line: use in every new tool
+    stale-page.js      ← recovers pages left open across a deploy
     size-target.js     ← "fit under this size" controls and units
     pdf-document.js    ← open and draw PDFs (PDF.js), rebuild one from page pictures
     pdf-viewer.js      ← one page at a time with an overlay for signatures and boxes
@@ -376,13 +381,15 @@ npm run test:tool -- <category>/<toolId> --mobile --real   # mobile + real file
 npm run test:ffmpeg                                # FFmpeg CDN load + MT detection (add after ffmpeg-utils.js changes)
 npm run test:video-fast                            # all 8 video tools, actual FFmpeg processing (add after FFmpeg/infra changes)
 npm run test:built                                 # ML worker on the PRODUCTION bundle, offline — add after ml-loader.js or build changes
+npm run test:live                                  # opens and uses the tools on safewebtool.com itself (LIVE_URL=... for a preview)
 npm run test:webkit-ios                            # ML real-inference tools on real WebKit (iPhone) — add after ml-loader.js changes
 npm run verify:full                                # before PR / cross-cutting changes (runs test:webkit-ios too)
 ```
 
 GitHub Actions (`.github/workflows/test.yml`) runs `npm run test:ci` on every PR and on `main`:
 contract, production-bundle tests, the desktop Chromium suite, and the timer, PDF, size
-and card tools on iPhone WebKit. It does not run the `*.real.spec.js` model downloads, the ML tools on WebKit, or `verify:deploy`; those are still manual.
+and card tools on iPhone WebKit, plus every tool opened from the production bundle there.
+`live.yml` repeats that on safewebtool.com after each deploy and daily. It does not run the `*.real.spec.js` model downloads, the ML tools on WebKit, or `verify:deploy`; those are still manual, except that `live.yml` runs `verify:deploy` on production.
 
 ### When to run which test
 

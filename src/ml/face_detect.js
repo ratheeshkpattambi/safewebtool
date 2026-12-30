@@ -1,7 +1,8 @@
-import * as vision from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.1/vision_bundle.js';
 import { Tool } from '../common/base.js';
 import { getStaticAssetUrl } from '../common/ml-models.js';
 import { formatFileSize } from '../common/utils.js';
+
+const VISION_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.1/vision_bundle.js';
 
 export const template = `
   <div class="tool-container">
@@ -114,9 +115,8 @@ class FaceDetectionTool extends Tool {
     if (!this.faceDetector) {
       this.updateProgress(20, 'Loading face detection model...');
       
-      if (!vision.FilesetResolver) {
-        throw new Error('FilesetResolver not found in vision object');
-      }
+      // Loaded on use: as a top-level import, a CDN problem took the whole page down.
+      const vision = await import(/* @vite-ignore */ VISION_URL);
       
       const filesetResolver = await vision.FilesetResolver.forVisionTasks(
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.1/wasm'

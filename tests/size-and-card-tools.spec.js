@@ -63,7 +63,7 @@ test.describe('Compress Image to Size', () => {
   });
 });
 
-test.describe('Gym & Loyalty Card Wallet', () => {
+test.describe('Membership Card Wallet', () => {
   for (const [file, text] of [['card-qr.jpg', 'GYM-00123-JANE'], ['card-barcode.jpg', 'A1234567']]) {
     test(`copies a tilted, blurry photo exactly and keeps it (${file})`, async ({ page }) => {
       await open(page, '/image/card-wallet');

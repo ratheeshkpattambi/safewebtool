@@ -8,6 +8,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Minification bugs only exist there.
 const built = !!process.env.BUILT;
 const port = built ? 4173 : 5173;
+// LIVE_URL=https://... runs against a deployed site and starts no server.
+const live = process.env.LIVE_URL;
 
 export default defineConfig({
   testDir: './tests',
@@ -21,7 +23,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'html',
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL: live || `http://localhost:${port}`,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -44,7 +46,7 @@ export default defineConfig({
       use: { ...devices['iPhone 14'] },
     },
   ],
-  webServer: {
+  webServer: live ? undefined : {
     command: built ? `npx vite preview --port ${port} --strictPort` : 'npm run dev',
     port,
     reuseExistingServer: !process.env.CI,
