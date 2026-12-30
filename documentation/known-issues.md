@@ -47,74 +47,10 @@ trade for a site with no revenue.
 
 ---
 
-## Theme 3 — Failure recovery is memoized away (three concrete defects)
-
-**3a. A rejected import is cached forever.**
-
-```js
-transformersPromise ??= import(TRANSFORMERS_URL);   // ml-loader.js:82
-kokoroPromise       ??= import(KOKORO_URL);         // ml-loader.js:150
-```
-
-`??=` only assigns when the variable is `null`/`undefined`. A *rejected* promise is
-neither. So a single flaky CDN fetch poisons the worker for the entire page session:
-every subsequent call to summarize, tone, grammar-fix and TTS re-awaits the same
-rejection, and the user's only recovery is a full page reload. There is no error path
-that resets it — the worker never crashes, so the `error` handler that nulls `worker`
-never fires.
-
-*Fix:* `transformersPromise = import(url).catch(e => { transformersPromise = null; throw e; })`.
-Four lines, two places.
-
-**3b. Only TTS has a deadline.** `withTimeout` is applied at
-[ml-loader.js:237 and :247](../src/common/ml-loader.js#L237) — the TTS branch only.
-`getPipeline()` and every `runInference()` call can hang indefinitely: the main-thread
-`pending` map has no timer, so if the worker stalls without throwing, the promise never
-settles and the UI sits at a progress bar forever. The TTS hang taught this lesson
-precisely; it was fixed at the site of the incident rather than at the abstraction.
-
-*Fix:* wrap `getPipeline` in `withTimeout` too, and give every `pending` entry a
-main-thread deadline so a wedged worker surfaces as an error rather than a spinner.
-
-**3c. The crashed worker is leaked, not terminated.** The `error` handler sets
-`worker = null` ([ml-loader.js:~330](../src/common/ml-loader.js)) but never calls
-`worker.terminate()`. The old worker — and the several-hundred-MB model in its heap —
-stays alive while a fresh one is constructed alongside it.
-
-*Fix:* `terminate()` before nulling, and export a `resetWorker()` so a tool can offer a
-real "Retry" button instead of "reload the page".
-
-**3d (minor).** Progress is broadcast to *every* pending entry, so two concurrent ML
-requests drive each other's progress bars.
-
----
-
-## Theme 4 — Object-URL lifecycle is unowned by the layer that creates them
-
-`Tool.displayOutputMedia()` and `Tool.displayPreview()`
-([base.js:230-300](../src/common/base.js#L230)) call `URL.createObjectURL()` and **never
-revoke**. Fifteen tools use these helpers — including every video tool. Because the
-router swaps pages via `innerHTML` rather than reloading, those blobs survive navigation
-for the whole session: re-encode three videos, browse to three other tools, and all
-three outputs plus their previews are still resident.
-
-Individual tools *do* revoke — 16 `revokeObjectURL` calls across 13 files — which is the
-tell: the responsibility was pushed to callers, and the callers that use the shared
-helper have no hook to do it. Only `timer.js` overrides `destroy()`; `base.js` provides
-it as a no-op.
-
-**Fix:** the base class already owns creation, so it should own destruction. Track URLs
-minted by the two helpers in an instance array, and revoke them in a `Tool.destroy()`
-that subclasses call via `super.destroy()`. This is the correct layer *because no tool
-author can forget it* — the same reasoning that makes `getCanonicalPathForToolPath()`
-the only URL source.
-
----
-
 ## Theme 5 — The suite proves modules load, not that tools work
 
 `all.spec.js` tests **one tool per category** for rendering, plus a module-import check
-across all of them. Twelve of 34 tools have no other spec at all:
+across all of them. Twelve of 43 tools have no other spec at all:
 
 `image/convert`, `image/rotate`, `image/sample-image`, `ml/face_detect`, `ml/image2text`,
 `text/base64`, `text/editor`, `text/json-formatter`, `text/remove-extra-spaces`,
@@ -135,7 +71,7 @@ Ranked by risk × absence, the gaps that matter:
 
 ## Open content work
 
-`src/common/tool-articles.js` covers **25 of 37 tools**. The first eight went from 132 to 350-500
+`src/common/tool-articles.js` covers **31 of 43 tools**. The first eight went from 132 to 350-500
 crawler-visible words. The remaining 12 still render
 the short body and are the next unit of work — see the rules in CLAUDE.md before adding
 any, particularly the cloaking and scaled-content constraints.
@@ -145,43 +81,35 @@ are the largest query-volume opportunity and also the highest spam risk if templ
 
 ---
 
-## Theme 6 — The one thing on the critical path that grows without bound
+## Theme 6 — Tool metadata is still downloaded by every page
 
-`metadata.js` is 52.8 KB of source across 1,061 lines, and it is **statically imported by
-`main.js`, `router.js`, `sitemap.js`, `page-renderers.js` and `tool-registry.js`**. It
-therefore lands in the eager `common` chunk — 79.6 KB minified in the last build, by far
-the largest non-vendor chunk. Every visitor to any page downloads the full SEO payload
-(description, ≥5 keywords, `howToUse` array, `useCase`) for all 34 tools in order to
-render meta tags for the one page they asked for.
+`metadata.js` is imported by `main.js`, `router.js`, `page-renderers.js` and
+`tool-registry.js`, so every visitor downloads the description, keywords, steps and use case
+of every tool (about 41 KB of text for 43 tools). The help articles and all AI code used to
+be in the same chunk; they now load only on pages that use them, which took the shared chunk
+from 44 KB to 25 KB compressed. What is left still grows with each tool.
 
-Nothing else in the architecture has this property: tool modules are lazily globbed,
-FFmpeg loads inside `processFile()`, models stream from R2 on demand. Metadata is the
-sole component whose cost to a first-time visitor scales linearly with the size of the
-catalog — and the roadmap is "add more tools".
-
-`src/common/tool-articles.js` is deliberately separate for this reason, but it is still
-imported eagerly by `page-renderers.js` — both files' page-specific halves should move
-behind the same lazy import.
-
-**Fix — split by consumer, not by size budget.** The runtime needs only
-`{id, name, icon, category, canonicalPath}` for routing, cards and search. The SEO
-payload is needed only to generate meta tags — and for the entry page it is *already
-inlined by the prerenderer*, so shipping it eagerly is pure duplication. Split
-`metadata.js` into a small always-loaded index plus a lazily-imported SEO map, fetched
-only on client-side navigation.
-
-A size budget in CI is still worth adding, but it treats the symptom; the split removes
-the growth.
+**Fix — split by consumer.** Routing, cards and search need only
+`{id, name, icon, category, useCase, keywords}`. Meta tags and structured data are already in
+the prerendered HTML of the entry page, so the rest can load lazily on client-side navigation.
 
 ---
 
-## Theme 7 — Dependency hygiene
+## Theme 7 — Shared page furniture is new, and most tools do not use it yet
 
-- **`@ffmpeg/core-mt` is still in `dependencies`** despite being explicitly banned in
-  `CLAUDE.md`. A dependency that is installed but forbidden is a trap for exactly the
-  reader who checks `package.json` before checking the docs. Remove it.
-- **`@ffmpeg/core` belongs in `devDependencies`** — nothing imports it; it is only a file
-  source for `scripts/copy-ffmpeg-files.mjs`.
+`src/common/tool-ui.js` holds the drop zone, progress bar, result area, status line and log
+panel. The PDF tools and the newest image and video tools use it. About 30 older tools still
+carry a pasted copy of the same markup. Move each one over when it is next changed; there is
+no reason to do them all at once.
+
+Two more known gaps:
+
+- `video/compress` encodes with FFmpeg in WebAssembly, which is slow on phones. The browser's
+  own encoder (WebCodecs) would be many times faster. It needs an MP4 muxer and a fallback,
+  because Firefox and some Chromium builds cannot encode H.264 or AAC.
+- `image/card-wallet` needs a connection to open. A service worker would fix that for it and
+  for the timer, but a mistake there can pin old versions of the site, so it deserves its own
+  change.
 
 ---
 
@@ -191,17 +119,11 @@ Ordered so that each step protects the ones after it.
 
 | # | Change | Why this position | Effort |
 |---|---|---|---|
-| 2 | Fix the three `ml-loader` recovery defects (3a–3c) | Smallest diff, largest reliability gain, no design decisions needed | S |
 | 3 | Mirror the MediaPipe WASM root | Last outside runtime code with no copy of our own | S |
-| 4 | Revoke object URLs in `Tool.destroy()` | Base-class change — do it before more tools are written against the helpers | S |
-| 5 | Migrate `transcribe.js` to `ml-loader` + `whisper-base` | The big one; step 2 makes it safe, and it deletes v2 Transformers.js | M |
+| 5 | Migrate `transcribe.js` to `ml-loader` + `whisper-base` | The big one; it deletes v2 Transformers.js | M |
 | 6 | `js-yaml` 5.x — with a `text/yaml` test written first | 4.3.3 has no open advisory, but 4.x gets fixes late | S–M |
 | 7 | Tests for `face_detect`, `image2text`, `yaml` | Highest risk × zero coverage | M |
-| 8 | Split `metadata.js` into runtime index + lazy SEO map | Structural, no incident pressure, do it deliberately | M |
-| 9 | Drop `@ffmpeg/core-mt`; move `@ffmpeg/core` to devDeps | Pure cleanup | XS |
 
-Steps 2–4 and 9 are a single afternoon and remove most of the outstanding *silent
-failure* surface. Steps 5–8 are the real architectural work.
 
 ---
 

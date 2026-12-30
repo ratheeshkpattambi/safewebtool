@@ -2,6 +2,7 @@
  * Base Tool class
  */
 import { addLog, updateProgress, showLogs, formatFileSize } from './utils.js';
+import { setStatus } from './tool-ui.js';
 import { footerManager } from './footer-manager.js';
 import { initFileUpload as initSharedFileUpload } from './fileUpload.js';
 
@@ -39,6 +40,8 @@ export class Tool {
     this.initialized = false;
     this.isProcessing = false;
     this.inputFile = null;
+    /** Object URLs this tool handed out, by what they are for. */
+    this._urls = new Map();
   }
 
   /**
@@ -153,6 +156,29 @@ export class Tool {
    * this tool's.
    */
   destroy() {}
+
+  /**
+   * Make an object URL that this class cleans up. A new one for the same `slot` replaces
+   * the old one, and all of them go when the visitor leaves the tool.
+   * @param {Blob} blob
+   * @param {string} slot - What it is for, e.g. 'preview'
+   */
+  createUrl(blob, slot) {
+    const old = this._urls.get(slot);
+    if (old) URL.revokeObjectURL(old);
+    const url = URL.createObjectURL(blob);
+    this._urls.set(slot, url);
+    return url;
+  }
+
+  /**
+   * Called by router.js after destroy(). Separate from it so a tool that overrides
+   * destroy() cannot forget this part and keep a finished video in memory.
+   */
+  releaseResources() {
+    this._urls.forEach((url) => URL.revokeObjectURL(url));
+    this._urls.clear();
+  }
   
   /**
    * Log a message
@@ -213,6 +239,11 @@ export class Tool {
       acceptTypes: options.acceptTypes || '*/*',
       hideDropZoneOnSelect: options.hideDropZoneOnSelect,
       onFilesSelected: options.onFilesSelected,
+      onFileRejected: (file) => {
+        const message = `${file.name} is not a file this tool can open.`;
+        this.log(message, 'error');
+        if (this.elements.status) setStatus(this.elements.status, message, 'error');
+      },
       onFileSelected: (file) => {
         this.inputFile = file;
         
@@ -236,7 +267,7 @@ export class Tool {
    * @returns {string} The blob URL
    */
   displayPreview(file, elementKey) {
-    const url = URL.createObjectURL(file);
+    const url = this.createUrl(file, `preview:${elementKey}`);
     const element = this.elements[elementKey];
     
     if (!element) return url;
@@ -271,7 +302,7 @@ export class Tool {
    * @returns {string} The blob URL
    */
   displayOutputMedia(blob, mediaKey, filename, containerKey = 'downloadContainer') {
-    const url = URL.createObjectURL(blob);
+    const url = this.createUrl(blob, `output:${containerKey}`);
     const mediaElement = this.elements[mediaKey];
     const container = this.elements[containerKey];
 
@@ -285,11 +316,14 @@ export class Tool {
       const fileInfoDiv = document.createElement('div');
       fileInfoDiv.className = 'mt-4 p-3 bg-slate-100 rounded-md text-sm dark:bg-slate-800 '; // Tailwind classes
       fileInfoDiv.innerHTML = `
-        <p class="text-slate-700 dark:text-slate-300"><strong>Filename:</strong> <span class="font-normal text-slate-600 dark:text-slate-200">${filename}</span></p>
+        <p class="text-slate-700 dark:text-slate-300"><strong>Filename:</strong> <span class="font-normal text-slate-600 dark:text-slate-200"></span></p>
         <p class="text-slate-700 dark:text-slate-300"><strong>Size:</strong> <span class="font-normal text-slate-600 dark:text-slate-200">${formatFileSize(blob.size)}</span></p>
         <p class="text-slate-700 dark:text-slate-300"><strong>Type:</strong> <span class="font-normal text-slate-600 dark:text-slate-200">${blob.type}</span></p>
       `;
       
+      // textContent: a file name is untrusted input.
+      fileInfoDiv.querySelector('span').textContent = filename;
+
       // Create download button
       const downloadLink = document.createElement('a');
       downloadLink.href = url;

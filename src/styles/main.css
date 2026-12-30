@@ -17,6 +17,9 @@
   padding: 0;
 }
 
+/* `hidden` must win over layout classes such as `flex`, or hidden fields stay visible. */
+[hidden] { display: none !important; }
+
 .try-it-out {
   margin-top: 2rem;
   padding: 1.5rem;

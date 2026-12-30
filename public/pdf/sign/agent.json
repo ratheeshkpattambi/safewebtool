@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "id": "sign",
+  "path": "pdf/sign",
+  "canonicalPath": "/pdf/sign",
+  "canonicalUrl": "https://safewebtool.com/pdf/sign",
+  "category": {
+    "id": "pdf",
+    "name": "PDF Tools"
+  },
+  "name": "Sign PDF",
+  "description": "Sign a PDF in your browser. Draw, type or photograph your signature, add the date or other text, place it anywhere and download. No account, no watermark, no upload.",
+  "privacy": {
+    "mode": "browser-local",
+    "fileUpload": false,
+    "note": "SafeWebTool tools are designed to process user data locally in the browser."
+  },
+  "inputs": [
+    {
+      "name": "PDF file",
+      "type": "file",
+      "accept": "application/pdf",
+      "selector": "#fileInput"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "signed PDF",
+      "formats": [
+        "application/pdf"
+      ],
+      "selector": "#downloadContainer a[download]"
+    }
+  ],
+  "selectors": {
+    "ready": ".tool-container[data-tool-ready=\"true\"]",
+    "fileInput": "#fileInput",
+    "process": "#processBtn",
+    "log": "#logContent"
+  },
+  "howToUse": [
+    "Drop your PDF in, or click \"Select PDF\"",
+    "Draw your signature, type your name, or use a photo of your signature",
+    "Click \"Place signature\", then drag it into position",
+    "Add the date or other text if you need it",
+    "Click \"Save signed PDF\" and download it"
+  ],
+  "useCase": "Sign a lease, contract, permission slip or form without printing it or handing it to a website.",
+  "keywords": [
+    "sign pdf",
+    "sign pdf free",
+    "add signature to pdf",
+    "esign pdf without uploading",
+    "fill and sign pdf",
+    "signature on pdf",
+    "sign pdf on iphone"
+  ],
+  "externalDownloads": [],
+  "exampleTasks": [
+    "Open https://safewebtool.com/pdf/sign and use Sign PDF."
+  ],
+  "automationNotes": [
+    "Prefer the stable selectors in this contract over visible text where possible.",
+    "Wait for selectors.ready before interacting with the tool UI.",
+    "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+  ]
+}

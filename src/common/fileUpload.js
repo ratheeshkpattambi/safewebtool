@@ -12,6 +12,23 @@
 //                                     // drop zone stays visible so more can be added.
 // });
 
+/** Some systems give MOV, MKV or HEIC files no type at all, so fall back to the name. */
+const EXTENSIONS = {
+  video: /\.(mp4|m4v|mov|webm|mkv|avi|wmv|flv|mpe?g|3gp|ts|ogv)$/i,
+  image: /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|svg|tiff?)$/i,
+  audio: /\.(mp3|m4a|wav|ogg|oga|opus|flac|aac)$/i
+};
+
+export function isAcceptedFile(file, accept) {
+  if (!accept || accept === '*/*') return true;
+  return accept.split(',').map((part) => part.trim().toLowerCase()).some((part) => {
+    if (part.startsWith('.')) return file.name.toLowerCase().endsWith(part);
+    if (!part.endsWith('/*')) return file.type === part;
+    const kind = part.slice(0, -2);
+    return file.type ? file.type.startsWith(`${kind}/`) : Boolean(EXTENSIONS[kind]?.test(file.name));
+  });
+}
+
 export function initFileUpload(options) {
   const {
     dropZoneId,
@@ -19,6 +36,7 @@ export function initFileUpload(options) {
     acceptTypes = '*/*',
     onFileSelected,
     onFilesSelected,
+    onFileRejected,
     hideDropZoneOnSelect = true
   } = options;
 
@@ -44,8 +62,8 @@ export function initFileUpload(options) {
     if (!file) return;
     
     // Check file type if acceptTypes specified
-    if (acceptTypes !== '*/*' && !file.type.match(new RegExp(acceptTypes.replace('*/', '').replace(/,/g, '|')))) {
-      console.error(`File type ${file.type} not accepted`);
+    if (!isAcceptedFile(file, acceptTypes)) {
+      onFileRejected?.(file);
       return;
     }
     

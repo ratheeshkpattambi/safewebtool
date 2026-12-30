@@ -2,6 +2,9 @@ import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile, toBlobURL } from '@ffmpeg/util';
 import { addLog, updateProgress } from '../common/utils.js';
 
+/** By now everything is downloaded, so starting takes seconds even on a slow phone. */
+const START_LIMIT_MS = 60_000;
+
 let ffmpeg = null;
 let ffmpegLoadPromise = null;
 
@@ -58,14 +61,24 @@ async function createFFmpegInstance() {
       const coreURL = await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript');
       const wasmURL = await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm');
 
-      await instance.load({ coreURL, wasmURL });
+      // If a browser refuses to start the worker, load() never settles. Without a limit
+      // the visitor would look at a progress bar forever.
+      let timer;
+      await Promise.race([
+        instance.load({ coreURL, wasmURL }),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('This browser did not start the video engine. Update your browser or try another one.')), START_LIMIT_MS);
+        })
+      ]).finally(() => clearTimeout(timer));
       addLog(`FFmpeg loaded (single-thread) from ${source}`, 'success');
       updateLoadingIndicator(100, 'FFmpeg loaded successfully!');
       return instance;
     } catch (error) {
       lastError = error;
-      addLog(`CDN source unavailable — trying next: ${error.message}`, 'info');
       instance.terminate();
+      // The same worker would be refused again whatever the source.
+      if (/did not start/.test(error?.message)) break;
+      addLog(`CDN source unavailable — trying next: ${error?.message || error}`, 'info');
     }
   }
   throw lastError || new Error('All FFmpeg CDN sources failed to load');

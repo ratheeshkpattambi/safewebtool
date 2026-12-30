@@ -19,6 +19,7 @@ function destroyCurrentTool() {
   if (!currentToolInstance) return;
   try {
     currentToolInstance.destroy();
+    currentToolInstance.releaseResources?.();
   } catch (error) {
     console.error('Error destroying previous tool:', error);
   }
@@ -87,6 +88,21 @@ function renderRouteShell(route) {
       return get404Template();
     default:
       return '';
+  }
+}
+
+/**
+ * The help text and FAQ under a tool. Loaded on its own: it is the largest text on the
+ * site, grows with every tool, and nobody needs it before the tool itself.
+ */
+async function renderArticle(route, tokenAtStart) {
+  try {
+    const { renderToolArticle } = await import('./common/tool-articles.js');
+    if (tokenAtStart !== navigationToken) return;
+    const slot = document.querySelector('[data-tool-article]');
+    if (slot) slot.innerHTML = renderToolArticle(route.tool);
+  } catch (error) {
+    console.error('Could not load the help text:', error);
   }
 }
 
@@ -162,6 +178,7 @@ async function initializeToolRoute(route, main, tokenAtStart) {
       // immediately rather than leaking it as an orphaned currentToolInstance.
       try {
         toolInstance?.destroy();
+        toolInstance?.releaseResources?.();
       } catch (error) {
         console.error('Error destroying superseded tool:', error);
       }
@@ -252,5 +269,6 @@ export async function handleRoute(path) {
     return;
   }
 
+  if (route.kind === 'tool') renderArticle(route, token);
   await initializeToolRoute(route, main, token);
 }

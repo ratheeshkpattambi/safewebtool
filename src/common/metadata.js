@@ -98,9 +98,9 @@ export const categories = {
     id: 'pdf',
     seoTitle: 'Free PDF Tools Online, No Upload',
     name: 'PDF Tools',
-    description: 'Free PDF tools that run in your browser. Merge PDF files and turn images into PDFs without uploading your documents to a server.',
+    description: 'Free PDF tools that run in your browser. Compress, sign, redact and merge PDFs, or turn images into one, without uploading your documents to a server.',
     icon: '📄',
-    keywords: ['pdf tools', 'merge pdf', 'jpg to pdf', 'private pdf tools', 'pdf tools no upload']
+    keywords: ['pdf tools', 'compress pdf', 'sign pdf', 'redact pdf', 'merge pdf', 'jpg to pdf', 'private pdf tools', 'pdf tools no upload']
   },
   text: {
     id: 'text',
@@ -298,6 +298,28 @@ export const tools = {
     useCase: 'Create universally compatible MP4 files for web and mobile. Inspired by CloudConvert\'s MP4 converter, implemented fully client-side for privacy.',
     related: ['video/reencode', 'video/trim', 'video/resize']
   },
+  'video/compress': {
+    id: 'compress',
+    category: 'video',
+    seoTitle: 'Compress Video to 20MB for Discord, Email',
+    name: 'Compress Video to Size',
+    description: 'Make a video fit under a size limit for Discord, email or a form. Choose the size and the quality is worked out for you. No upload, no watermark.',
+    icon: '🎞️',
+    keywords: ['compress video for discord', 'compress video to 20mb', 'compress video to 10mb', 'reduce video size', 'video too large to send', 'compress video for email', 'make video smaller'],
+    howToUse: [
+      'Drop your video in, or click "Select video"',
+      'Choose the size it has to fit under',
+      'Click "Compress video" and keep the page open',
+      'Watch the result and download the MP4'
+    ],
+    useCase: 'Send a clip on Discord or by email when it is over the limit, without a watermark or an account.',
+    featured: true,
+    related: ['video/trim', 'video/resize', 'video/mp4'],
+    agent: {
+      inputs: [{ name: 'video', type: 'file', accept: 'video/*', selector: '#fileInput' }],
+      outputs: [{ name: 'compressed MP4', formats: ['video/mp4'], selector: '#downloadContainer a[download]' }]
+    }
+  },
   'image/resize': {
     id: 'resize',
     category: 'image',
@@ -481,6 +503,50 @@ export const tools = {
       ]
     }
   },
+  'image/compress-to-size': {
+    id: 'compress-to-size',
+    category: 'image',
+    seoTitle: 'Compress Image to 50KB, 100KB or 20KB',
+    name: 'Compress Image to Size',
+    description: 'Get a photo or signature under a form limit such as 20 KB, 50 KB or 100 KB, at exact pixel dimensions if you need them. Runs in your browser, no upload.',
+    icon: '📉',
+    keywords: ['compress image to 50kb', 'compress image to 100kb', 'compress image to 20kb', 'resize image to 50kb', 'reduce photo size in kb', 'photo size for online form', 'compress jpeg to 200kb'],
+    howToUse: [
+      'Drop your photo in, or click "Select photo"',
+      'Choose the size limit from the form',
+      'Enter width and height only if the form asks for exact pixels',
+      'Click "Compress photo" and download the JPG'
+    ],
+    useCase: 'Upload a photo or signature to an exam, job, visa or government form that rejects large files.',
+    featured: true,
+    related: ['image/passport-photo', 'image/compressor', 'pdf/compress'],
+    agent: {
+      inputs: [{ name: 'photo', type: 'file', accept: 'image/*,.heic,.heif', selector: '#fileInput' }],
+      outputs: [{ name: 'compressed JPG', formats: ['image/jpeg'], selector: '#downloadContainer a[download]' }]
+    }
+  },
+  'image/card-wallet': {
+    id: 'card-wallet',
+    category: 'image',
+    seoTitle: 'Gym Card & Barcode on Your Phone, Free',
+    name: 'Gym & Loyalty Card Wallet',
+    description: 'Turn a photo of your gym, library or loyalty card into a clean barcode or QR code on your phone. Free, no app, no account, and your cards stay on your device.',
+    icon: '💳',
+    keywords: ['gym card on phone', 'loyalty card wallet', 'scan barcode to phone', 'save qr code to phone', 'digital membership card', 'add gym card to phone free', 'barcode card app free'],
+    howToUse: [
+      'Tap "Take or choose a photo" and use a photo or screenshot of the code',
+      'Give the card a name and a colour, then save it',
+      'Tap the card to show it full screen at the gym or till',
+      'Tap "Save as picture" to keep a copy in your photos'
+    ],
+    useCase: 'Leave the plastic gym, library and loyalty cards at home without paying for a card app.',
+    featured: true,
+    related: ['image/crop', 'image/heic-to-jpg', 'image/convert'],
+    agent: {
+      inputs: [{ name: 'photo of a code', type: 'file', accept: 'image/*,.heic,.heif', selector: '#fileInput' }],
+      outputs: [{ name: 'card picture', formats: ['image/png'], selector: '#saveImage' }]
+    }
+  },
   'pdf/jpg-to-pdf': {
     id: 'jpg-to-pdf',
     category: 'pdf',
@@ -519,10 +585,77 @@ export const tools = {
     ],
     useCase: 'Join contracts, bank statements, scans or applications that you would rather not upload to an unknown server.',
     featured: true,
-    related: ['pdf/jpg-to-pdf', 'text/latex-pdf', 'image/compressor'],
+    related: ['pdf/compress', 'pdf/sign', 'pdf/jpg-to-pdf'],
     agent: {
       inputs: [{ name: 'PDF files', type: 'file', accept: 'application/pdf', selector: '#fileInput' }],
       outputs: [{ name: 'merged PDF', formats: ['application/pdf'], selector: '#downloadContainer a[download]' }]
+    }
+  },
+  'pdf/compress': {
+    id: 'compress',
+    category: 'pdf',
+    seoTitle: 'Compress PDF to 200KB, 500KB or 1MB',
+    name: 'Compress PDF',
+    description: 'Make a PDF small enough to upload. Choose the limit, such as 200 KB, 500 KB or 1 MB, and download a PDF that fits. Runs in your browser with no upload.',
+    icon: '🗜️',
+    keywords: ['compress pdf', 'compress pdf to 200kb', 'compress pdf to 500kb', 'reduce pdf size', 'compress pdf to 1mb', 'pdf too large to upload', 'compress pdf without uploading'],
+    howToUse: [
+      'Drop your PDF in, or click "Select PDF"',
+      'Choose the size limit the website gives you',
+      'Click "Compress PDF"',
+      'Check the result and download it'
+    ],
+    useCase: 'Get a scan, application or visa document under the limit when a website says the file is too large.',
+    featured: true,
+    related: ['pdf/merge', 'pdf/redact', 'image/compress-to-size'],
+    agent: {
+      inputs: [{ name: 'PDF file', type: 'file', accept: 'application/pdf', selector: '#fileInput' }],
+      outputs: [{ name: 'compressed PDF', formats: ['application/pdf'], selector: '#downloadContainer a[download]' }]
+    }
+  },
+  'pdf/sign': {
+    id: 'sign',
+    category: 'pdf',
+    seoTitle: 'Sign PDF Online Free, No Upload',
+    name: 'Sign PDF',
+    description: 'Sign a PDF in your browser. Draw, type or photograph your signature, add the date or other text, place it anywhere and download. No account, no watermark, no upload.',
+    icon: '✍️',
+    keywords: ['sign pdf', 'sign pdf free', 'add signature to pdf', 'esign pdf without uploading', 'fill and sign pdf', 'signature on pdf', 'sign pdf on iphone'],
+    howToUse: [
+      'Drop your PDF in, or click "Select PDF"',
+      'Draw your signature, type your name, or use a photo of your signature',
+      'Click "Place signature", then drag it into position',
+      'Add the date or other text if you need it',
+      'Click "Save signed PDF" and download it'
+    ],
+    useCase: 'Sign a lease, contract, permission slip or form without printing it or handing it to a website.',
+    featured: true,
+    related: ['pdf/redact', 'pdf/merge', 'pdf/compress'],
+    agent: {
+      inputs: [{ name: 'PDF file', type: 'file', accept: 'application/pdf', selector: '#fileInput' }],
+      outputs: [{ name: 'signed PDF', formats: ['application/pdf'], selector: '#downloadContainer a[download]' }]
+    }
+  },
+  'pdf/redact': {
+    id: 'redact',
+    category: 'pdf',
+    seoTitle: 'Redact PDF Free: Really Remove Text',
+    name: 'Redact PDF',
+    description: 'Black out names, account numbers and addresses in a PDF so they cannot be copied back out. Draw boxes or mark every match of a word. No upload.',
+    icon: '⬛',
+    keywords: ['redact pdf', 'redact pdf free', 'black out text in pdf', 'remove sensitive information from pdf', 'redact pdf online', 'hide text in pdf permanently', 'redact bank statement'],
+    howToUse: [
+      'Drop your PDF in, or click "Select PDF"',
+      'Drag boxes over what should go, or type a word and click "Mark all"',
+      'Check every page',
+      'Click "Redact and save" and download the new PDF'
+    ],
+    useCase: 'Share a bank statement, contract or medical letter without the parts nobody else should see.',
+    featured: true,
+    related: ['pdf/sign', 'pdf/compress', 'pdf/merge'],
+    agent: {
+      inputs: [{ name: 'PDF file', type: 'file', accept: 'application/pdf', selector: '#fileInput' }],
+      outputs: [{ name: 'redacted PDF', formats: ['application/pdf'], selector: '#downloadContainer a[download]' }]
     }
   },
   'text/editor': {

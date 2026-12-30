@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "id": "compress",
+  "path": "pdf/compress",
+  "canonicalPath": "/pdf/compress",
+  "canonicalUrl": "https://safewebtool.com/pdf/compress",
+  "category": {
+    "id": "pdf",
+    "name": "PDF Tools"
+  },
+  "name": "Compress PDF",
+  "description": "Make a PDF small enough to upload. Choose the limit, such as 200 KB, 500 KB or 1 MB, and download a PDF that fits. Runs in your browser with no upload.",
+  "privacy": {
+    "mode": "browser-local",
+    "fileUpload": false,
+    "note": "SafeWebTool tools are designed to process user data locally in the browser."
+  },
+  "inputs": [
+    {
+      "name": "PDF file",
+      "type": "file",
+      "accept": "application/pdf",
+      "selector": "#fileInput"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "compressed PDF",
+      "formats": [
+        "application/pdf"
+      ],
+      "selector": "#downloadContainer a[download]"
+    }
+  ],
+  "selectors": {
+    "ready": ".tool-container[data-tool-ready=\"true\"]",
+    "fileInput": "#fileInput",
+    "process": "#processBtn",
+    "log": "#logContent"
+  },
+  "howToUse": [
+    "Drop your PDF in, or click \"Select PDF\"",
+    "Choose the size limit the website gives you",
+    "Click \"Compress PDF\"",
+    "Check the result and download it"
+  ],
+  "useCase": "Get a scan, application or visa document under the limit when a website says the file is too large.",
+  "keywords": [
+    "compress pdf",
+    "compress pdf to 200kb",
+    "compress pdf to 500kb",
+    "reduce pdf size",
+    "compress pdf to 1mb",
+    "pdf too large to upload",
+    "compress pdf without uploading"
+  ],
+  "externalDownloads": [],
+  "exampleTasks": [
+    "Open https://safewebtool.com/pdf/compress and use Compress PDF."
+  ],
+  "automationNotes": [
+    "Prefer the stable selectors in this contract over visible text where possible.",
+    "Wait for selectors.ready before interacting with the tool UI.",
+    "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+  ]
+}

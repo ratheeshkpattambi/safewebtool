@@ -93,7 +93,9 @@ const HF_HOST = 'https://huggingface.co/';
  */
 let transformersPromise = null;
 async function getTransformers() {
-  transformersPromise ??= import('${TRANSFORMERS_URL}');
+  // A failed import must not be remembered, or one network blip breaks every AI tool
+  // until the page is reloaded.
+  transformersPromise ??= import('${TRANSFORMERS_URL}').catch((error) => { transformersPromise = null; throw error; });
   const transformers = await transformersPromise;
   transformers.env.allowLocalModels = false;
   return transformers;
@@ -153,7 +155,7 @@ let ttsModelId = null;
 
 async function getTTS(modelId, dtype, onProgress) {
   if (ttsInstance && ttsModelId === modelId) return ttsInstance;
-  kokoroPromise ??= import(${JSON.stringify(KOKORO_URL)});
+  kokoroPromise ??= import(${JSON.stringify(KOKORO_URL)}).catch((error) => { kokoroPromise = null; throw error; });
   const kokoro = await kokoroPromise;
   // kokoro bundles its OWN copy of Transformers.js, so the env configured above does
   // not apply to it. Only allowLocalModels is set here — remoteHost is left alone for
@@ -269,8 +271,47 @@ self.onmessage = async (event) => {
 };
 `;
 
+/**
+ * How long the worker may go without a sign of life. Not a limit on the whole job: every
+ * progress message restarts it, so a slow download is fine and only a stuck one ends.
+ */
+const IDLE_LIMIT_MS = 3 * 60 * 1000;
+
 let worker = null;
 const pending = new Map();
+let idleTimer = null;
+
+function watchForSilence() {
+  clearTimeout(idleTimer);
+  if (!pending.size) return;
+  idleTimer = setTimeout(
+    () => resetWorker('The AI model stopped responding. Please try again.'),
+    IDLE_LIMIT_MS
+  );
+}
+
+/**
+ * Stop the worker and fail whatever was waiting on it. The next call starts a fresh one.
+ * terminate() matters: a dropped worker keeps its several-hundred-MB model in memory.
+ */
+function resetWorker(reason) {
+  clearTimeout(idleTimer);
+  worker?.terminate();
+  worker = null;
+  const waiting = [...pending.values()];
+  pending.clear();
+  for (const entry of waiting) entry.reject(new Error(reason));
+}
+
+/** Post a job and get a promise for its result. */
+function request(message, onProgress) {
+  return new Promise((resolve, reject) => {
+    const id = crypto.randomUUID();
+    pending.set(id, { resolve, reject, onProgress });
+    getWorker().postMessage({ id, ...message });
+    watchForSilence();
+  });
+}
 
 function getWorker() {
   if (worker) return worker;
@@ -278,31 +319,30 @@ function getWorker() {
   const blob = new Blob([WORKER_SOURCE], { type: 'text/javascript' });
   const url = URL.createObjectURL(blob);
   worker = new Worker(url, { type: 'module' });
+  URL.revokeObjectURL(url);
 
   worker.addEventListener('message', (event) => {
     const { id, type, result, error, progress } = event.data;
 
     if (type === 'progress') {
-      // Broadcast progress to any pending request (model load affects all)
-      for (const entry of pending.values()) {
-        entry.onProgress?.(progress);
-      }
+      // Model downloads carry no id: they concern every waiting request.
+      const listeners = id ? [pending.get(id)] : [...pending.values()];
+      for (const entry of listeners) entry?.onProgress?.(progress);
+      watchForSilence();
       return;
     }
 
     const entry = pending.get(id);
     if (!entry) return;
     pending.delete(id);
+    watchForSilence();
 
     if (type === 'error') entry.reject(new Error(error));
     else entry.resolve(result);
   });
 
   worker.addEventListener('error', (e) => {
-    const msg = e.message || 'ML worker crashed';
-    for (const entry of pending.values()) entry.reject(new Error(msg));
-    pending.clear();
-    worker = null; // allow retry on next call
+    resetWorker(e.message || 'ML worker crashed');
   });
 
   return worker;
@@ -318,11 +358,7 @@ function getWorker() {
  */
 export function runInference(task, modelId, input, opts = {}) {
   const { onProgress, loadOptions, ...pipelineOptions } = opts;
-  return new Promise((resolve, reject) => {
-    const id = crypto.randomUUID();
-    pending.set(id, { resolve, reject, onProgress });
-    getWorker().postMessage({ id, task, modelId, input, options: pipelineOptions, loadOptions });
-  });
+  return request({ task, modelId, input, options: pipelineOptions, loadOptions }, onProgress);
 }
 
 /**
@@ -351,11 +387,7 @@ export function runTextToSpeech(modelKey, text, opts = {}) {
 
 /** Check whether the ML worker is alive. */
 export function pingWorker() {
-  return new Promise((resolve, reject) => {
-    const id = crypto.randomUUID();
-    pending.set(id, { resolve, reject });
-    getWorker().postMessage({ id, ping: true });
-  });
+  return request({ ping: true });
 }
 
 const SPECIAL_TOKEN_RE = /<\|[^|>]*\|>/g;

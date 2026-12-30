@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "id": "compress-to-size",
+  "path": "image/compress-to-size",
+  "canonicalPath": "/image/compress-to-size",
+  "canonicalUrl": "https://safewebtool.com/image/compress-to-size",
+  "category": {
+    "id": "image",
+    "name": "Image Tools"
+  },
+  "name": "Compress Image to Size",
+  "description": "Get a photo or signature under a form limit such as 20 KB, 50 KB or 100 KB, at exact pixel dimensions if you need them. Runs in your browser, no upload.",
+  "privacy": {
+    "mode": "browser-local",
+    "fileUpload": false,
+    "note": "SafeWebTool tools are designed to process user data locally in the browser."
+  },
+  "inputs": [
+    {
+      "name": "photo",
+      "type": "file",
+      "accept": "image/*,.heic,.heif",
+      "selector": "#fileInput"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "compressed JPG",
+      "formats": [
+        "image/jpeg"
+      ],
+      "selector": "#downloadContainer a[download]"
+    }
+  ],
+  "selectors": {
+    "ready": ".tool-container[data-tool-ready=\"true\"]",
+    "fileInput": "#fileInput",
+    "process": "#processBtn",
+    "log": "#logContent"
+  },
+  "howToUse": [
+    "Drop your photo in, or click \"Select photo\"",
+    "Choose the size limit from the form",
+    "Enter width and height only if the form asks for exact pixels",
+    "Click \"Compress photo\" and download the JPG"
+  ],
+  "useCase": "Upload a photo or signature to an exam, job, visa or government form that rejects large files.",
+  "keywords": [
+    "compress image to 50kb",
+    "compress image to 100kb",
+    "compress image to 20kb",
+    "resize image to 50kb",
+    "reduce photo size in kb",
+    "photo size for online form",
+    "compress jpeg to 200kb"
+  ],
+  "externalDownloads": [],
+  "exampleTasks": [
+    "Open https://safewebtool.com/image/compress-to-size and use Compress Image to Size."
+  ],
+  "automationNotes": [
+    "Prefer the stable selectors in this contract over visible text where possible.",
+    "Wait for selectors.ready before interacting with the tool UI.",
+    "Do not upload private user media to a remote agent service; operate the browser-local UI instead."
+  ]
+}

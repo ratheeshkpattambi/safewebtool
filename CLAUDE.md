@@ -27,7 +27,8 @@ That's it. Do not edit the router or registry — tools are discovered automatic
 1. **Never send user files/content to any server.** CDN-hosted WASM/ML models are OK; POSTing user data is not.
 2. **No new tracking.** The existing page-view Google Analytics in `src/main.js` stays; never add analytics inside tool modules.
 3. **Never edit `tool-registry.js` or `router.js` to add a tool.**
-4. **Reuse `src/common/*`.** No copy-paste, no heavy libraries.
+4. **Reuse `src/common/*`.** No copy-paste, no heavy libraries. Page furniture comes from
+   `tool-ui.js`, not from pasted markup.
 5. **Must work on mobile** (small screens).
 6. **Every canonical URL must return 200, never a redirect.** See [URLs & SEO](#urls--seo-read-before-touching-anything-that-emits-a-url).
 7. **Never ship a `netlify.toml`, prerenderer or build-config change without `npm run verify:deploy`.** Playwright runs against Vite on localhost and cannot see `netlify.toml` at all — 315 passing tests did not stop a redirect rule from taking the whole site down.
@@ -143,6 +144,16 @@ live in [documentation/self-hosted-ml-models.md](documentation/self-hosted-ml-mo
   `toMirrorUrl()` or `response.url`.
 - ML tools need a real end-to-end test (see `tests/ml-text-to-speech.real.spec.js`).
   Two separate outages here rendered a perfect-looking page while the tool was dead.
+
+## Files, memory and lazy code
+
+- **Make object URLs with `this.createUrl(blob, slot)`** (or `displayOutputMedia`). The base
+  class releases them when the visitor leaves; a bare `URL.createObjectURL` leaks.
+- **A new module in `src/common/` that only some tools need must be added to the lazy list in
+  `vite.config.js`**, or every page downloads it.
+- **Redaction always rebuilds every page as a picture.** Never copy "untouched" pages across:
+  PDF pages share resources, form fields and links, and can carry the removed content along.
+- **Large libraries (PDF.js, pdf-lib, ZXing, libheif) are imported inside functions.**
 
 ## DO NOT
 
@@ -340,6 +351,11 @@ src/
     page-renderers.js  ← category pages + tool page shell
     base.js            ← Tool base class (logs, progress, process button, upload, data-tool-ready)
     fileUpload.js      ← shared drag/drop (delegated events — survives innerHTML re-renders); `onFilesSelected` for several files
+    tool-ui.js         ← drop zone, process button, result area, status line: use in every new tool
+    size-target.js     ← "fit under this size" controls and units
+    pdf-document.js    ← open and draw PDFs (PDF.js), rebuild one from page pictures
+    pdf-viewer.js      ← one page at a time with an overlay for signatures and boxes
+    barcode.js         ← read and redraw barcodes and QR codes (ZXing)
     file-list.js       ← ordered file list with move/remove buttons
     range-slider.js    ← two-handle range slider dragging (mouse, touch, pen)
     heic.js            ← HEIC detection + lazy libheif decoder
@@ -365,8 +381,8 @@ npm run verify:full                                # before PR / cross-cutting c
 ```
 
 GitHub Actions (`.github/workflows/test.yml`) runs `npm run test:ci` on every PR and on `main`:
-contract, production-bundle tests, the desktop Chromium suite, and the timer on iPhone WebKit.
-It does not run the `*.real.spec.js` model downloads, the ML tools on WebKit, or `verify:deploy`; those are still manual.
+contract, production-bundle tests, the desktop Chromium suite, and the timer, PDF, size
+and card tools on iPhone WebKit. It does not run the `*.real.spec.js` model downloads, the ML tools on WebKit, or `verify:deploy`; those are still manual.
 
 ### When to run which test
 

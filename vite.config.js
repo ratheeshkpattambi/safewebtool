@@ -14,6 +14,19 @@ function getBuildDate() {
 export default defineConfig({
   plugins: [
     {
+      // Vite leaves `server.headers` off some worker scripts. Safari then refuses to start
+      // the worker, so tools that work in production look broken in development.
+      name: 'isolation-headers-everywhere',
+      configureServer(server) {
+        server.middlewares.use((request, response, next) => {
+          response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+          response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+          response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+          next();
+        });
+      }
+    },
+    {
       name: 'inject-build-version',
       transformIndexHtml(html) {
         const sha = getCommitSha();
@@ -88,6 +101,12 @@ export default defineConfig({
             if (/@cantoo\/pdf-lib|culori|node-html-better-parser|html-entities|tslib/.test(id)) {
               return 'vendor-pdf';
             }
+            if (id.includes('zxing-wasm')) {
+              return 'vendor-zxing';
+            }
+            if (id.includes('pdfjs-dist')) {
+              return 'vendor-pdfjs';
+            }
             if (id.includes('@playwright')) {
               return undefined;
             }
@@ -98,7 +117,8 @@ export default defineConfig({
             return 'video-utils';
           }
           
-          if (id.includes('/common/heic.js') || id.includes('/common/file-list.js')) {
+          // Only some tools need these. In `common` they would be downloaded by every page.
+          if (/\/common\/(heic|barcode|file-list|tool-articles|size-target|ml-loader|ml-models|range-slider|time-utils|pdf-[a-z]+)\.js/.test(id)) {
             return null;
           }
 
