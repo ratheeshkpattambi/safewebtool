@@ -15,3 +15,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps webkit
       - run: npx playwright test tests/diag.spec.js --project=webkit-iphone --retries=0 --workers=1
+      - run: NODE_ENV=production npx vite build && node scripts/copy-ffmpeg-files.mjs && npm run prerender && BUILT=1 npx playwright test tests/diag.spec.js --project=webkit-iphone --retries=0 --workers=1
