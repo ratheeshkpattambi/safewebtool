@@ -14,6 +14,19 @@ function getBuildDate() {
 export default defineConfig({
   plugins: [
     {
+      // Vite leaves `server.headers` off some worker scripts. Safari then refuses to start
+      // the worker, so tools that work in production look broken in development.
+      name: 'isolation-headers-everywhere',
+      configureServer(server) {
+        server.middlewares.use((request, response, next) => {
+          response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+          response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
+          response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+          next();
+        });
+      }
+    },
+    {
       name: 'inject-build-version',
       transformIndexHtml(html) {
         const sha = getCommitSha();
